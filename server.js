@@ -6,6 +6,13 @@
 //   PORT        port to listen on (default 8080)
 //   MAX         max players online at once (default 30)
 //   ADMIN_KEY   admin code - must match ADMIN_CODE in index.html (default 'clash-admin')
+//
+// Cloud accounts + leaderboard storage:
+//   By default they are saved as accounts.json / leaderboard.json next to this file. That only lasts if your
+//   host keeps files (a VPS, or a Render paid plan with a disk). Render's FREE plan wipes files on every restart.
+//   For free permanent storage, create a free Redis database at upstash.com and set these two variables:
+//   UPSTASH_REDIS_REST_URL     e.g. https://xxxx.upstash.io
+//   UPSTASH_REDIS_REST_TOKEN   the REST token from the Upstash console
 const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -14,25 +21,106 @@ const path = require('path');
 const PORT = +process.env.PORT || 8080;
 const MAX = +process.env.MAX || 30;
 const ADMIN_KEY = process.env.ADMIN_KEY || 'clash-admin';
-const FILE = path.join(__dirname, 'leaderboard.json');
+const UP_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+const UP_TOK = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const USE_UP = !!(UP_URL && UP_TOK && typeof fetch === 'function');
 
 /* fighters banned from ranked (1v1 online) matches, by their index in the game's fighter list.
    25 = Neshama Tehora. The game also hides them from the ranked pick screen; this is the server-side safety net. */
 const RANKED_BANNED = new Set([25]);
+
+/* ---------- game versions ----------
+   Every index.html build has its own version code (shown in the bottom corner of the main menu). Two different versions
+   simulate the fight differently (new fighters, balance changes) - that causes teleporting, freezes and crashes online.
+   So players are only matched with players on the SAME version, and anyone on an old version is told to update. */
+let newestVer = '';
+const verOf = p => p.v || 'old';
+const sameVer = (a, b) => verOf(a) === verOf(b);
+const verMsg = (a, b) => b.n + ' has a different version of the game (' + verOf(b) + ', yours is ' + verOf(a) + '). You both need the newest index.html.';
 const BAN_MSG = 'NESHAMA TEHORA IS BANNED FROM RANKED';
 
-let lb = {};
-try { lb = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) {}
+/* ---------- storage: Upstash Redis (if configured) or JSON files ---------- */
+/* returns the stored object, null if there is nothing stored yet, or throws if storage could not be read */
+async function kvGet(key) {
+  if (USE_UP) {
+    const r = await fetch(UP_URL + '/get/' + key, { headers: { Authorization: 'Bearer ' + UP_TOK } });
+    const j = await r.json();
+    if (!r.ok || (j && j.error)) throw new Error((j && j.error) || 'HTTP ' + r.status);
+    return j && j.result ? JSON.parse(j.result) : null;
+  }
+  const f = path.join(__dirname, key + '.json');
+  if (!fs.existsSync(f)) return null;
+  return JSON.parse(fs.readFileSync(f, 'utf8'));
+}
+function kvSet(key, obj) {
+  const body = JSON.stringify(obj);
+  if (USE_UP) fetch(UP_URL + '/set/' + key, { method: 'POST', headers: { Authorization: 'Bearer ' + UP_TOK }, body })
+    .then(r => { if (!r.ok) console.log('save failed', key, 'HTTP ' + r.status); })
+    .catch(e => console.log('save failed', key, e.message));
+  else fs.writeFile(path.join(__dirname, key + '.json'), body, () => {});
+}
+// Debounced saves so storage never stalls the network loop
+const saver = key => { let t = null; return get => { if (t) return; t = setTimeout(() => { t = null; kvSet(key, get()); }, 1500); }; };
+const saveLBq = saver('leaderboard'), saveAccq = saver('accounts');
 
-// Debounced async leaderboard save so disk I/O never stalls the network loop
-let saveTimer = null;
-const saveLB = () => {
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    fs.writeFile(FILE, JSON.stringify(lb), () => {});
-  }, 1500);
+let lb = {}, LB_READY = false;
+const saveLB = () => { if (LB_READY) saveLBq(() => lb); };
+
+/* ---------- cloud accounts: { lowercase name: { n, salt, hash, data, toks:[login tokens], created } } ---------- */
+let accounts = {}, ACC_READY = false;
+const saveAcc = () => { if (ACC_READY) saveAccq(() => accounts); };
+/* load saved data; if storage can't be reached, keep retrying (and never save over it in the meantime) */
+async function loadStore() {
+  try {
+    const [l, a] = await Promise.all([kvGet('leaderboard'), kvGet('accounts')]);
+    if (l && typeof l === 'object') lb = Object.assign(l, lb);
+    if (a && typeof a === 'object') accounts = a;
+    LB_READY = ACC_READY = true;
+    console.log('Storage: ' + (USE_UP ? 'Upstash Redis' : 'JSON files') + ' - ' + Object.keys(accounts).length + ' accounts');
+  } catch (e) {
+    console.log('Storage not reachable (' + e.message + ') - retrying in 10 s');
+    setTimeout(loadStore, 10000);
+  }
+}
+loadStore();
+/* scrypt runs on a worker thread (async): the old scryptSync blocked the whole server - every match froze while someone logged in */
+const pwHash = (pass, salt) => new Promise((ok, no) => crypto.scrypt(pass, salt, 32, (e, k) => (e ? no(e) : ok(k.toString('hex')))));
+const pwOk = async (a, pass) => {
+  const h = Buffer.from(await pwHash(pass, a.salt), 'hex'), w = Buffer.from(a.hash, 'hex');
+  return h.length === w.length && crypto.timingSafeEqual(h, w);
 };
+/* only plain progress values are stored (no passwords): numbers, booleans, short strings */
+function cleanData(d) {
+  const o = {};
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return o;
+  let n = 0;
+  for (const k of Object.keys(d)) {
+    if (k === 'pw' || k.length > 24 || ++n > 200) continue;
+    const v = d[k];
+    if ((typeof v === 'number' && isFinite(v)) || typeof v === 'boolean' || v === null) o[k] = v;
+    else if (typeof v === 'string' && v.length <= 64) o[k] = v;
+  }
+  return o;
+}
+async function auth(c, m) {
+  const no = msg => send(c, { t: 'auth_err', m: msg });
+  if (!ACC_READY) return no('Server is starting - try again in a few seconds');
+  c.authN = (c.authN || 0) + 1;
+  if (c.authN > 8) return c.sock.destroy();
+  const n = String(m.name || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 12), k = n.toLowerCase(), pass = String(m.pass || '');
+  if (n.length < 2) return no('Username: 2-12 letters, numbers or _');
+  if (pass.length < 4 || pass.length > 64) return no('Password: 4 to 64 characters');
+  if (m.op === 'create') {
+    if (accounts[k]) return no('That username is taken - log in instead');
+    const salt = crypto.randomBytes(16).toString('hex'), hash = await pwHash(pass, salt);
+    if (accounts[k]) return no('That username is taken - log in instead');
+    accounts[k] = { n, salt, hash, data: cleanData(m.data), toks: [], created: Date.now() };
+  } else if (!accounts[k] || !(await pwOk(accounts[k], pass))) return no('Wrong username or password');
+  const a = accounts[k], tok = crypto.randomBytes(24).toString('hex');
+  a.toks = [tok, ...(a.toks || [])].slice(0, 8); // stay logged in on up to 8 devices
+  saveAcc();
+  send(c, { t: 'auth_ok', name: a.n, tok, data: a.data });
+}
 
 const players = new Map();
 let queue = [];   // waiting for a 1v1 ranked match
@@ -217,6 +305,9 @@ const ranked = p => !!(p.match && p.match.ranked);
 const roomBanned = (p, c) => !!(p.match && p.match.rs && p.match.rs.ban.includes(+c));
 
 function handle(c, s) {
+  try { handle1(c, s); } catch (e) { console.log('message error:', e && e.stack || e); }
+}
+function handle1(c, s) {
   if (fastRelay(c, s)) return;
 
   let m;
@@ -228,10 +319,16 @@ function handle(c, s) {
     return send(c, { t: 'pong', ts: m.ts });
   }
 
+  if (m.t === 'auth') return auth(c, m).catch(e => { console.log('auth error', e.message); send(c, { t: 'auth_err', m: 'Server error - try again' }); });
+
   if (m.t === 'hello') {
     if (p) return;
     const n = String(m.name || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 12);
     if (!n) return send(c, { t: 'err', m: 'Bad username' });
+    /* a name with a cloud account can only be used with a valid login token */
+    const acc = accounts[n.toLowerCase()];
+    if (acc && !(typeof m.tok === 'string' && (acc.toks || []).includes(m.tok)))
+      return send(c, { t: 'err', m: '"' + acc.n + '" has a cloud account - log in with its password' });
 
     const old = players.get(n.toLowerCase());
     if (old) {
@@ -240,9 +337,12 @@ function handle(c, s) {
     }
 
     if (players.size >= MAX) return send(c, { t: 'err', m: 'Server full (max ' + MAX + ' players)' });
-    p = c.p = { n, c, match: null, chal: null, adm: false, room: null };
+    const v = typeof m.v === 'string' ? m.v.replace(/[^A-Za-z0-9._-]/g, '').slice(0, 24) : '';
+    p = c.p = { n, c, v, match: null, chal: null, adm: false, room: null, cloud: acc ? n.toLowerCase() : null };
     players.set(n.toLowerCase(), p);
-    send(c, { t: 'welcome', online: names() });
+    send(c, { t: 'welcome', online: names(), acc: acc ? acc.data : undefined });
+    if (/^\d{8,12}-[0-9a-f]{6}$/.test(v) && v > newestVer) newestVer = v; // only real build codes (date-time + hash) count
+    if (!v || v < newestVer) send(c, { t: 'err', m: 'Your game is out of date - get the newest index.html (you can only play people on the same version)' });
     bcast({ t: 'online', list: names() });
     return;
   }
@@ -255,6 +355,7 @@ function handle(c, s) {
     case 'chal':
       if (!T || T === p) return send(c, { t: 'err', m: 'Player "' + m.to + '" is not online' });
       if (busy(T) || busy(p)) return send(c, { t: 'err', m: 'Player is busy' });
+      if (!sameVer(p, T)) return send(c, { t: 'err', m: verMsg(p, T) });
       p.chal = T;
       send(T.c, { t: 'chal', from: p.n });
       break;
@@ -264,6 +365,7 @@ function handle(c, s) {
       break;
     case 'acc':
       if (!T || T.chal !== p || busy(T) || busy(p)) return send(c, { t: 'err', m: 'Challenge expired' });
+      if (!sameVer(p, T)) return send(c, { t: 'err', m: verMsg(p, T) });
       startMatch(T, p);
       break;
     case 'dec':
@@ -276,7 +378,7 @@ function handle(c, s) {
       if (p.room) return send(c, { t: 'err', m: 'Leave your room first' });
       if (busy(p) || queue.includes(p)) return;
       unqueue(p);
-      const o = queue.find(q => q !== p);
+      const o = queue.find(q => q !== p && sameVer(q, p)); // only someone on the same game version
       if (o) startMatch(o, p);
       else queue.push(p);
       break;
@@ -286,7 +388,8 @@ function handle(c, s) {
       if (busy(p) || queue3.includes(p)) return;
       unqueue(p);
       queue3.push(p);
-      if (queue3.length >= 3) startMatch3(queue3.slice(0, 3));
+      const same = queue3.filter(q => sameVer(q, p));
+      if (same.length >= 3) startMatch3(same.slice(0, 3));
       else q3count();
       break;
     }
@@ -323,6 +426,9 @@ function handle(c, s) {
       drop(c);
       try { c.sock.destroy(); } catch (e) {}
       return;
+    case 'save': // cloud account progress
+      if (p.cloud && accounts[p.cloud]) { accounts[p.cloud].data = cleanData(m.data); saveAcc(); }
+      break;
     case 'lb':
       send(c, { t: 'lb', rows: top() });
       break;
@@ -344,6 +450,7 @@ function handle(c, s) {
       if (r.ps.length >= ROOM_MAX) return send(c, { t: 'err', m: 'That room is full (4 players)' });
       if (r.game) return send(c, { t: 'err', m: 'That room is in a match - try again soon' });
       if (busy(p)) return send(c, { t: 'err', m: 'Finish your match first' });
+      if (!sameVer(p, r.host)) return send(c, { t: 'err', m: verMsg(p, r.host) });
       roomLeave(p);
       unqueue(p);
       r.ps.push(p);
@@ -383,6 +490,8 @@ function handle(c, s) {
       if (!r || r.host !== p || r.game) return;
       if (r.ps.length < 2) return send(c, { t: 'rmsg', m: 'You need at least 2 players' });
       if (r.ps.some(q => busy(q))) return send(c, { t: 'rmsg', m: 'Someone is still in another match' });
+      const odd = r.ps.find(q => !sameVer(q, r.host));
+      if (odd) return send(c, { t: 'rmsg', m: odd.n + ' has a different game version - everyone needs the newest index.html' });
       r.game = true;
       const ps = [r.host, ...r.ps.filter(q => q !== r.host)]; // the host is slot 0 (picks the stage)
       if (ps.length === 2) startMatch(ps[0], ps[1], { ranked: false, room: r });
@@ -453,7 +562,7 @@ function parse(c) {
       c.sock.destroy();
       return;
     } else if (op === 9) {
-      sendRaw(c, Buffer.concat([Buffer.from([0x8a, d.length]), d]));
+      if (d.length < 126) sendRaw(c, Buffer.concat([Buffer.from([0x8a, d.length]), d]));
     } else if (op === 10) {
       c.alive = true;
     } else if (op === 1) {
@@ -509,6 +618,10 @@ setInterval(() => {
     sendRaw(c, pingFrame);
   }
 }, 15000);
+
+/* last line of defence: log the error instead of crashing (a crash disconnects every player) */
+process.on('uncaughtException', e => console.log('uncaught:', e && e.stack || e));
+process.on('unhandledRejection', e => console.log('unhandled rejection:', e && e.stack || e));
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('Anime Clash server running on port ' + PORT + ' (max ' + MAX + ' players)');
