@@ -228,6 +228,11 @@ KIT.push({...KD,hm:240,spd:2.5,jmp:1.25,dsp:1.4,acc:.3,kbm:.5,p:'INHUMAN STRENGT
  {...KD,hm:230,spd:1.5,jumps:3,grav:.24,air:2.2,p:'THE ORIGIN: H = INSTANT WIN · EVERY ATTACK IS A ONE-SHOT · CANNOT TAKE DAMAGE · FLOATS HIGH'});
 U.push({hits:[26,32,38,44,50],fin:86,end:108},{hits:[34,40,46,52,58],fin:84,end:108},{hits:[42,50,58,66],fin:94,end:116},{hits:[46,52,58,64],fin:92,end:118});
 JJ.push({sh:''},{sh:''},{sh:''},{sh:''});
+/* ---------- DEE (37): a squirrel with a huge sack holding two nuts. J smacks the foe with the sack, K takes the nuts out and throws them, L "DEE'S BIG NUTS" (a massive sack smash) ---------- */
+CH.push({id:'dee',n:'DEE',col:'#d0843e',mv:['J  SACK SMASH','K  NUTS OUT!','L  DEE\'S BIG NUTS'],ut:["DEE'S",'BIG NUTS']});
+MV.push(Object.assign({a:{d:24,h:[8,11],dm:12,kb:3.4,rx:34,lg:1.2},s:{d:40,h:[16,16],dm:24,kb:4.5,rx:150,lg:0}},AIRMV,TILMV));
+KIT.push({...KD,spd:1.75,jmp:1.08,dcd:34,p:'SQUIRREL: QUICK FEET, BIG JUMPS · K: TAKES THE 2 NUTS OUT OF THE SACK AND THROWS THEM'});
+U.push({hits:[30,38,46,54],fin:100,end:126});JJ.push({sh:''});
 /* ---------- BALANCE UPDATE (tuned with CPU-vs-CPU round robins). Neshama Tehora (25) is intentionally untouched ---------- */
 KIT[10].spd=1.58;MV[10].s.h=[15,15];MV[10].s.d=42;           /* All Might: walks a bit faster, Detroit Smash comes out sooner */
 MV[7].s.h=[13,13];MV[7].s.d=34;                               /* Gojo: Reversal Red comes out sooner */
@@ -401,6 +406,7 @@ else if(e.k=='t'){if(CAM.on&&e.x==W/2)continue;x.globalAlpha=Math.min(1,p*3);T(e
 /* ---------- sprites ---------- */
 const PC=['#1c2754','#1a1e29','#2e8f4e','#ff8a1c','#2a56b8','#f4f4ff','#ff7a14','#1b1e36','#1b1e36','#1a1a22','#2a56b8','#4a1418','#8a6a4a'],AC=['#232f66','#2a9d5c','#2e8f4e','#ff8a1c','#f5c9a0','#f5c9a0','#f5c9a0','#22264a','#22264a','#f4f0e6','#2a56b8','#7a2a2a','#f4f4f0'],SHc=['#0d0f1a','#0d0f1a','#c4283c','#1d2a5c','#8a5a30','#e0a37a','#2a4fb8','#0d0f1a','#0d0f1a','#e8e0d0','#c4283c','#3a2a2a','#4a3020'],HCc=['#f5c9a0','#f5c9a0','#c4283c','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f4f4ff','#d8b878','#f5c9a0'],SK='#f5c9a0';
 PC.push('#5a4a3a','#3a3a4a','#1a1a2a','#e8c030','#2a1a4a','#6a4aa0','#ff6fc8','#2e8f4e','#1a1a2a','#4a3a6a','#2a2a3a','#e0d8c0');AC.push('#2a3f7a','#f5c9a0','#1a1a2a','#ffd23f','#2a1a4a','#6a4aa0','#ff6fc8','#f5c9a0','#1a1a2a','#e8c8b0','#2a3a5a','#d8a878');SHc.push('#2a1a10','#5a3a20','#3a2a2a','#1a1a2a','#1a1a2a','#2a1a1a','#2a1a1a','#2a1a1a','#1a1a2a','#2a1a1a','#1a1a1a','#8a6a4a');HCc.push('#f5c9a0','#6a4a2a','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#a8704a','#e8c8b0','#f5c9a0','#d8a878');PC.push('#3a5a9a');AC.push('#e4e4de');SHc.push('#e8e8e8');HCc.push('#f5c9a0');PC.push('#2a2a34');AC.push('#34303e');SHc.push('#1a1a22');HCc.push('#f5c9a0');PC.push('#e8603a');AC.push('#e8603a');SHc.push('#3a2a2a');HCc.push('#f5c9a0');PC.push('#3a5a9a');AC.push('#f5c9a0');SHc.push('#f0f0f0');HCc.push('#f5c9a0');PC.push('#2a2a34');AC.push('#1c1c26');SHc.push('#2a2018');HCc.push('#3c3c4c');PC.push('#e8e4d0','#f4f0f8','#2a2a30');AC.push('#e8e4d0','#f4f0f8','#1e1e24');SHc.push('#6a4a2a','#e8c040','#3a2a1e');HCc.push('#6a4a2a','#f5c9a0','#6a5a3a');PC.push('#4a5a7a','#17121f','#c8c8dc','#e8a020');AC.push('#d8935a','#17121f','#f0d8c0','#fff0b0');SHc.push('#4a3020','#2a2238','#e8c040','#fffbe8');HCc.push('#d8935a','#ece4f4','#f0d8c0','#fffbe8');PC[3]='#2a2a3a';AC[3]='#ff8a1c';SHc[3]='#3a3a48';
+HCc.push('#d0843e');PC.push('#d0843e');AC.push('#d0843e');SHc.push('#5a2e14');  /* Dee (37) */
 
 /* ---------- JOJO: sprites (called inside spr, local coords facing right, feet at 0,0) ---------- */
 function jjBack(f,ch,L,ty,air){const sw=(Math.abs(f.vx)>.4||air||f.st=='dash'?2:0)+((fr>>4)&1),fm=f.fm||0;
@@ -643,7 +649,7 @@ function jjRoller(X,Y){X|=0;Y|=0;const q=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(
  q(-8,-38,18,9,'#150c1f');q(-7,-37,16,8,'#f0c040');q(-5,-35,6,4,'#9fd0ff');q(3,-35,4,4,'#9fd0ff');q(-14,-25,4,4,'#150c1f');q(10,-25,4,4,'#150c1f');
  x.font='bold 5px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#150c1f';x.fillText('ROAD ROLLER',X,Y-21)}
 /* custom effects: pushed into E with k:'jj' */
-function jjE(e,p){const t=e.t;if(t=='shd')return cmbE(e,p);if(t=='ama'||t=='sph'||t=='sus')return sasE(e,p);if(t=='belt'||t=='aura')return farmE(e,p);if(t=='bomb2'||t=='dsw'||t=='daura')return dlE(e,p);if(t=='hook'||t=='eball'||t=='dfire'||t=='sage'||t=='bow'||t=='larrow'||t=='spin'||t=='nayru'||t=='tri'||t=='tzone')return ootE(e,p);if(t[0]=='m'&&t[1]=='i')return michE(e,p);if(t=='hit'||t=='kbl')return jjHitE(e,p);if(t=='warn'){/* Gum Gum Lightning warning: a flashing target on the ground that tightens as the strike comes */const r=Math.round(8+e.k2*26),X=e.x|0,Y=e.y|0;x.globalAlpha=.35+.35*((fr>>2)&1);x.fillStyle='#9fe3ff';x.fillRect(X-r,Y-1,r*2,2);x.fillRect(X-1,Y-46,2,46);x.globalAlpha=.9;x.fillStyle='#ffffff';x.fillRect(X-r,Y-3,2,4);x.fillRect(X+r-2,Y-3,2,4);x.fillStyle='#3fa9ff';x.fillRect(X-3,Y-52,6,6);x.fillStyle='#fff';x.fillRect(X-1,Y-51,2,4);x.globalAlpha=1;return}
+function jjE(e,p){const t=e.t;if(t=='deenut'||t=='deesack')return deeE(e,p);if(t=='shd')return cmbE(e,p);if(t=='ama'||t=='sph'||t=='sus')return sasE(e,p);if(t=='belt'||t=='aura')return farmE(e,p);if(t=='bomb2'||t=='dsw'||t=='daura')return dlE(e,p);if(t=='hook'||t=='eball'||t=='dfire'||t=='sage'||t=='bow'||t=='larrow'||t=='spin'||t=='nayru'||t=='tri'||t=='tzone')return ootE(e,p);if(t[0]=='m'&&t[1]=='i')return michE(e,p);if(t=='hit'||t=='kbl')return jjHitE(e,p);if(t=='warn'){/* Gum Gum Lightning warning: a flashing target on the ground that tightens as the strike comes */const r=Math.round(8+e.k2*26),X=e.x|0,Y=e.y|0;x.globalAlpha=.35+.35*((fr>>2)&1);x.fillStyle='#9fe3ff';x.fillRect(X-r,Y-1,r*2,2);x.fillRect(X-1,Y-46,2,46);x.globalAlpha=.9;x.fillStyle='#ffffff';x.fillRect(X-r,Y-3,2,4);x.fillRect(X+r-2,Y-3,2,4);x.fillStyle='#3fa9ff';x.fillRect(X-3,Y-52,6,6);x.fillStyle='#fff';x.fillRect(X-1,Y-51,2,4);x.globalAlpha=1;return}
  if(t=='vine'){const n=Math.max(3,Math.hypot(e.x1-e.x0,e.y1-e.y0)/4|0);for(let i=0;i<=n;i++){const u=i/n,px=e.x0+(e.x1-e.x0)*u,py=e.y0+(e.y1-e.y0)*u+Math.sin(u*12+fr*.4)*2.5;x.fillStyle=e.c2;x.fillRect((px-1)|0,(py-1)|0,3,3);x.fillStyle=e.c;x.fillRect(px|0,py|0,2,2);if(i%3==1){x.fillStyle=e.c2;x.fillRect(px|0,(py-2)|0,1,1)}}}
  else if(t=='str'){ln(e.x0,e.y0,e.x1,e.y1,e.c,1);const n=Math.hypot(e.x1-e.x0,e.y1-e.y0)/6|0;x.fillStyle='#fff';for(let i=1;i<n;i++)x.fillRect((e.x0+(e.x1-e.x0)*i/n)|0,(e.y0+(e.y1-e.y0)*i/n-1)|0,1,2)}
  else if(t=='ln'){x.globalAlpha=Math.min(1,p*2);ln(e.x0,e.y0-1,e.x1,e.y1-1,e.c,3);ln(e.x0,e.y0,e.x1,e.y1,e.c2,1);x.globalAlpha=1}
@@ -672,7 +678,7 @@ function jjFx(k,X,Y,o,f){
   return}
  /* ultimate finishers */
  fl={a:1,c:'#fff',k:.04};dark=Math.max(dark,22);burst(X,Y,80,[sc,'#fff',c,'#ffe36b'],8,30);for(let i=1;i<6;i++)ring(X,Y,18+i*18,i%2?sc:'#fff',10+i*4);crack(X,gAt(X,o.y),8,sc);
- const m=f.uf||0,U2={3:['SIX PATHS MODE!','TAILED BEAST BOMB!','BARYON RASENGAN!'],13:'SUNLIGHT YELLOW OVERDRIVE!',14:'HAMON OVERDRIVE!',16:'WRYYYYYY!',17:'RESTORE!',18:'BITES THE DUST!',19:['LIFE OVERLOAD!','RETURN TO ZERO!'],20:'STONE OCEAN!',21:['MELT YOUR HEART!','GRAVITY INVERSION!','THE NEW WORLD!'],22:['KING CRIMSON ARM!','YOUR TIME WAS ERASED!'],23:['THE STONE MASK!','VAPORIZATION FREEZING!'],24:['BRILLIANT BLADES!','ERUPTION!'],26:'SUSANOO: PLANET SPLITTER!',27:'BELLY FLOP!',28:'MONIC SONIC!',29:'DARK STRIKE!',30:'LIGHT ARROW!',31:'SEAL OF THE SAGES!',32:['GANON!','TWIN BLADE RAMPAGE!'],33:'INHUMAN STRENGTH!',34:'DARKELL SHATTER!',35:'BRIDGE OF GODHOOD!',36:'JUDGMENT OF THE ORIGIN!'}[ch];
+ const m=f.uf||0,U2={3:['SIX PATHS MODE!','TAILED BEAST BOMB!','BARYON RASENGAN!'],13:'SUNLIGHT YELLOW OVERDRIVE!',14:'HAMON OVERDRIVE!',16:'WRYYYYYY!',17:'RESTORE!',18:'BITES THE DUST!',19:['LIFE OVERLOAD!','RETURN TO ZERO!'],20:'STONE OCEAN!',21:['MELT YOUR HEART!','GRAVITY INVERSION!','THE NEW WORLD!'],22:['KING CRIMSON ARM!','YOUR TIME WAS ERASED!'],23:['THE STONE MASK!','VAPORIZATION FREEZING!'],24:['BRILLIANT BLADES!','ERUPTION!'],26:'SUSANOO: PLANET SPLITTER!',27:'BELLY FLOP!',28:'MONIC SONIC!',29:'DARK STRIKE!',30:'LIGHT ARROW!',31:'SEAL OF THE SAGES!',32:['GANON!','TWIN BLADE RAMPAGE!'],33:'INHUMAN STRENGTH!',34:'DARKELL SHATTER!',35:'BRIDGE OF GODHOOD!',36:'JUDGMENT OF THE ORIGIN!',37:"DEE'S BIG NUTS!"}[ch];
  txt(Array.isArray(U2)?U2[m]:U2,Math.max(70,Math.min(W-70,X)),Y-34,c,12);
  if(ch==13||ch==14)for(let i=0;i<6;i++){const a=i*1.047;zap(X,Y,X+Math.cos(a)*44,Y+Math.sin(a)*44,[['#ffd23f',4],['#fff',1]],16,6)}
  if(ch==16||ch==18||(ch==24&&m))burst(X,Y,50,FIRE,7,28,-.04);
@@ -1228,6 +1234,8 @@ HB[33]=JSON.parse(JSON.stringify(HB[0]));HB[33].a=[2,26,-34,-8];delete HB[33].s;
 HB[34]=JSON.parse(JSON.stringify(HB[0]));HB[34].a=[2,36,-32,-14];delete HB[34].s;
 HB[35]=JSON.parse(JSON.stringify(HB[0]));HB[35].a=[2,26,-34,-8];delete HB[35].s;
 HB[36]=JSON.parse(JSON.stringify(HB[0]));HB[36].a=[2,28,-36,-8];delete HB[36].s;
+/* Dee (37): J is the sack swing; K (the nuts) is its own projectile */
+HB[37]=JSON.parse(JSON.stringify(HB[0]));HB[37].a=[2,34,-38,-2];delete HB[37].s;
 /* ---------- HOKAGE NARUTO ---------- */
 /* per-form colours for pants (0) / sleeves (1) */
 function jjCol(f,i,def){if(f.ch==32&&f.fm==1)return[f.sk=='phantom'?'#1a2a1e':'#3a2a1e',f.sk=='phantom'?'#2a3a2a':'#4a3a2a'][i];if(f.ch==3&&f.fm==1)return['#3a2a10','#ffd23f'][i];return def}
@@ -1424,7 +1432,7 @@ const CPUL=[
 let CPUD=-1;
 const cpuD=()=>{if(CPUD<0){let v=null;try{v=LS.get('cpu_diff')}catch(e){}CPUD=v!=null&&+v>=0&&+v<4?+v|0:1}return CPUD};
 const CAI={};
-const aiPK=f=>[6,7,8,9,10,12,16,18,25,26,28,29,30,31,32,33,34,35,36].includes(f.ch)||(f.ch==23&&f.fm==1)||(f.ch==3&&f.fm!=2),aiPJ=ch=>[8,11,12].includes(ch);
+const aiPK=f=>[6,7,8,9,10,12,16,18,25,26,28,29,30,31,32,33,34,35,36,37].includes(f.ch)||(f.ch==23&&f.fm==1)||(f.ch==3&&f.fm!=2),aiPJ=ch=>[8,11,12].includes(ch);
 const aiHB=(f,mv,x,y,face)=>{const b=HB[f.ch]&&HB[f.ch][mv];if(!b)return null;return face>0?[x+b[0],x+b[1],y+b[2],y+b[3]]:[x-b[1],x-b[0],y+b[2],y+b[3]]};
 const aiOv=(B,h)=>!!B&&B[0]<h[1]&&B[1]>h[0]&&B[2]<h[3]&&B[3]>h[2];
 const aiAt=(q,t)=>{const h=jjHurtB(q),dx=q.vx*t*.7,dy=q.air?q.vy*t*.5:0;return[h[0]+dx,h[1]+dx,h[2]+dy,h[3]+dy]};
@@ -2041,7 +2049,7 @@ function miArm(x0,y0,a,l,w,c,hc,hs){const e=x0+Math.cos(a)*l,d=y0+Math.sin(a)*l,
 function miLeg(x0,P,pc,bc,bk,wd){wd=wd||4;const s=bk?-P.w:P.w,ay=P.air?-2:0,ax=P.air?(bk?-2:2):0;R(x0,-11,wd,6,pc);R(x0+s+ax,-6+ay,wd,4,pc);R(x0+s+ax,-2+ay,wd+2,2,bc)}
 
 /* ---------------- the sprite ---------------- */
-function michSpr(f){const ch=f.ch,P=miPose(f),g=ch==36;
+function michSpr(f){if(f.ch==37)return deeSpr(f);const ch=f.ch,P=miPose(f),g=ch==36;
  if(g){x.globalAlpha=.25+.08*Math.sin(fr*.2);x.fillStyle='#ffe36b';x.fillRect(-5,-22,10,22);x.fillStyle='#fff6c0';x.fillRect(-2,-22,4,22);x.globalAlpha=.5;x.fillStyle='#ffe36b';x.fillRect(-8,-1,16,1);x.globalAlpha=1;
   x.save();x.translate(0,-22+Math.round(Math.sin(fr*.08)*2));x.scale(1.1,1.1);miAura(f,P)}
  if(ch==35)miHalo(f,P,0);
@@ -2136,7 +2144,7 @@ function miGod(f,P){const L='#fffbe8',L2='#fff0b0',GD='#ffd23f',GD2='#e8a020',AU
  if(!OL&&(P.st=='atk'||P.ult||P.st=='charge')){x.globalAlpha=.5+.3*Math.sin(fr*.5);R(Math.round(hx)-3,Math.round(hy)-3,7,7,cy);R(Math.round(hx)-1,Math.round(hy)-1,3,3,'#fff');x.globalAlpha=1}}
 
 /* ---------------- per-frame mechanics ---------------- */
-function michUpd(f,o,c){const ch=f.ch;
+function michUpd(f,o,c){const ch=f.ch;if(ch==37)return deeUpd(f,o,c);
  if(ch==34){if(f.mvc>0)f.mvc--;if(f.dpc>0)f.dpc--;if(!G.ko&&!f.out)dark=Math.max(dark,9);
   /* DARKELL PUPPET (H): the foe is thrown into the corner on strings of darkness - and is forced to attack itself */
   const tap=c.h&&!f.dph;f.dph=c.h?1:0;const want=tap||(f.cpu&&o&&!o.out&&!(o.pup>0)&&rnd(0,1)<.012);
@@ -2184,7 +2192,7 @@ function michAfter(o,f,dm){
  if(o.ch==35&&o.hp<=0&&!o.sv&&!G.ko&&f.ch!=36){o.sv=1;o.hp=35;txt('IMMORTAL!',Math.max(60,Math.min(W-60,o.x)),o.y-58,'#fff6c0',11);txt('THE BRIDGE DOES NOT LET HIM DIE',Math.max(80,Math.min(W-80,o.x)),o.y-46,'#ffe36b',6);
   fl={a:.6,c:'#fff6c0',k:.05};for(let i=1;i<4;i++)ring(o.x,o.y-18,12+i*12,i%2?'#ffe36b':'#fff',14+i*3);burst(o.x,o.y-18,24,['#fff','#ffe36b','#9ff0ff'],3.5,18,-.05)}}
 /* K moves */
-function michAtk(f,o,m,t,s,Y,X){const ch=f.ch;
+function michAtk(f,o,m,t,s,Y,X){const ch=f.ch;if(ch==37)return deeAtk(f,o,m,t,s,Y,X);
  if(!s){if(t!=m.h[0])return;const hx=f.x+f.f*20,hy=f.y-20;
   if(ch==33){burst(hx,hy,8,['#e0a040','#fff','#8a6a4a'],2.4,10);ring(hx,hy,8,'#e0a040',6)}
   if(ch==34)E.push({k:'sl',x:f.x+f.f*22,y:hy,a:f.f>0?-.5:.5,len:22,l:10,m:10});
@@ -2205,7 +2213,7 @@ function michAtk(f,o,m,t,s,Y,X){const ch=f.ch;
   if(t>=m.h[0]&&t<=m.h[1]){const x0=f.x+f.f*14,x1=f.f>0?W+4:-4,y=f.y-22;E.push({k:'jj',t:'mibm',x0,x1,y,w:t==m.h[1]?9:5+(t%3),l:2,m:2});if(t==m.h[0]){sh=Math.max(sh,4);fl={a:.3,c:'#fff6c0',k:.05}}
    if((t-m.h[0])%5==0||t==m.h[1]){const B=f.f>0?[x0,x1,y-5,y+5]:[x1,x0,y-5,y+5],last=t==m.h[1];for(const q of TG(f,o))if(!q.out&&!(q.inv>0)&&jjHurt(B,q))dmg(q,f,last?12:4,last?6.5:.5,{kx:f.f,ky:last?-.8:-.1,hs:last?8:2,sh:last?6:2})}}return}}
 /* ultimates */
-function michUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){const c=f.ch;
+function michUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){const c=f.ch;if(c==37)return deeUlt(f,o,u,t,X,Y,hi,near,hit,fin,say);
  if(c==33){/* FARMHAND FURY: a roar, a storm of fists, a leap - and a slam that splits the earth */
   if(t==2)say('HRAAAAAGH!',12,'#e0a040');if(t<14&&t%3==0){ring(f.x,f.y-18,8+t,'#e0a040',8);burst(f.x+rnd(-8,8),f.y,3,['#8a6a4a','#c8b090'],1.5,10,-.04)}
   if(t==14)near(16);
@@ -2243,6 +2251,7 @@ function michUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){const c=f.ch;
   if(t==66){txt('JUDGMENT.',W/2,74,'#ffe36b',13);E.push({k:'jj',t:'mijd',x:X,y:o.hy,l:30,m:30})}
   if(t==u.fin){fl={a:1,c:'#fffbe8',k:.03};for(let i=1;i<6;i++)ring(X,Y,14+i*16,miRb(i),14+i*3);burst(X,Y,50,['#fff','#ffe36b',...MI_RB],6,26);fin(38,12)}}}
 function michGim(f,s){switch(f.ch){
+ case 37:return f.dn0a||f.dn1a?['NUTS FLYING!','#ffb13d']:['K: NUTS OUT! · L: DEE\'S BIG NUTS','#e0a060'];
  case 33:return(f.mic||0)>=2?['NEXT HIT: INHUMAN SMASH!','#ffb13d']:['INHUMAN STRENGTH '+(f.mic||0)+'/2','#c9a070'];
  case 34:return f.dpc>0?['H: PUPPET '+s(f.dpc)+' · +40% DMG','#7a5a9a']:['H: PUPPET READY · +40% DMG','#d080ff'];
  case 35:return f.sv?['IMMORTALITY SPENT','#a8a090']:['IMMORTAL: SURVIVES ONE KO','#fff6c0'];
@@ -2265,6 +2274,95 @@ function michE(e,p){const X=e.x|0,Y=e.y|0,t=e.t;
  if(t=='mijd'){/* the Judgment: the heavens open in every colour of aura */const k=e.l/e.m,gr=Math.min(1,(1-k)*4),w=Math.round(34*gr);for(let i=0;i<7;i++){x.globalAlpha=.22;x.fillStyle=MI_RB[i];x.fillRect(X-w+Math.round(i*w/7*2),0,Math.ceil(w*2/7),Y)}
   x.globalAlpha=.85*Math.min(1,k*3);x.fillStyle='#fff6c0';x.fillRect(X-Math.round(w*.5),0,w,Y);x.fillStyle='#fff';x.fillRect(X-Math.round(w*.2),0,Math.round(w*.4),Y);x.globalAlpha=1;
   for(let i=0;i<4;i++){const yy=Math.round(((e.m-e.l)*6+i*40)%Math.max(1,Y));x.fillStyle='#fff';x.fillRect(X-w,yy,w*2,1)}return}}
+/* =====================================================================================================================
+   DEE (37) - a squirrel with a huge sack holding two nuts
+   J SACK SMASH: an overhead smack with the sack · K NUTS OUT!: takes both nuts out of the sack and throws them (a fast one and a lob)
+   L DEE'S BIG NUTS: whacks the foe with the sack, leaps up as the sack grows huge, and brings it down in a massive smash
+   ===================================================================================================================== */
+const DE_F='#d0843e',DE_F2='#9a5426',DE_C='#f4dcb0',DE_D='#5a2e14',DE_S='#c8a060',DE_S2='#9a7a40',DE_N='#b06a2a',DE_NC='#5a3416';
+function deePose(f){const P=miPose(f),st=f.st,t=f.t||0,mv=f.mv||'';P.sk=1;P.full=1;P.nut=0;
+ if(st=='atk'&&(mv=='a'||mv=='ft'||mv=='dt')){/* the sack goes up over his head, then comes down hard */const ex=P.ex;P.fa=ex<0?1.25+(-2.4-1.25)*Math.min(1,-ex/.35):1.25+(.5-1.25)*ex;P.ba=ex<0?-.6:1.6}
+ if(st=='atk'&&mv=='s'){const h0=MV[37].s.h[0];if(t>=8)P.full=0;if(t<8){P.fa=-.2;P.ba=1.9}else if(t<h0){P.nut=1;P.fa=-2.2;P.ba=-2.4}else if(t<h0+8){P.fa=-.15;P.ba=-.35}else{P.fa=.9;P.ba=1.6}}
+ if(P.ult){const u=t;
+  if(u<14){P.fa=-2.2;P.ba=-1.8;P.sk=1.2}
+  else if(u<56){const a=(u>>2)&1;P.fa=a?-2:.7;P.ba=a?1.6:-.4;P.sk=1.5;P.lean=1}
+  else if(u<92){P.fa=-1.65;P.ba=-1.5;P.sk=1.5+Math.min(1.6,(u-56)*.06)}
+  else if(u<106){P.fa=.9;P.ba=1.2;P.sk=3.1}
+  else{P.fa=1.1;P.ba=1.6;P.sk=1}}
+ return P}
+/* a little acorn in sprite space (R, so it gets the outline) */
+function deeNutR(X,Y,k){const s=Math.max(1,Math.round(k));X=Math.round(X);Y=Math.round(Y);R(X-2*s,Y-2*s,4*s,2*s,DE_NC);R(X-2*s,Y,4*s,2*s,DE_N);R(X-s,Y+2*s,2*s,s,DE_N);R(X,Y-3*s,s,s,DE_NC);if(!OL)R(X-s,Y,s,s,'#e0a060')}
+/* the sack, gripped at its neck (hx,hy), hanging out along the arm */
+function deeSackR(hx,hy,a,k,full){const r=Math.max(3,Math.round(4.6*k)),rr=full?r:Math.max(2,Math.round(r*.6)),c=Math.cos(a),sn=Math.sin(a),
+ cx=Math.round(hx+c*r*.95),cy=Math.round(hy+sn*r*.95+(full?0:2));
+ for(let yy=-rr;yy<=rr;yy++){const w=Math.round(Math.sqrt(rr*rr-yy*yy)*(full?1.05:1.35));R(cx-w,cy+yy,w*2+1,1,yy>rr*.35?DE_S2:DE_S)}
+ if(!OL&&full){/* patch + stitches */const q=Math.max(2,Math.round(2*k));R(cx+Math.round(r*.2),cy+Math.round(r*.1),q,q,'#a8884a');R(cx-Math.round(r*.5),cy-Math.round(r*.2),1,Math.max(2,Math.round(3*k)),DE_S2)}
+ if(full){/* the two nuts poking out of the opening */const bx=hx+c*r*.35,by=hy+sn*r*.35,px=-sn*r*.45,py=c*r*.45;deeNutR(bx+px,by+py,k*.8);deeNutR(bx-px,by-py,k*.8)}
+ R(Math.round(hx)-1,Math.round(hy)-1,3,3,'#6a4a26')}
+function deeSpr(f){const P=deePose(f),tw=Math.round(Math.sin(fr*.12+(f.i||0))*1),au=P.ult;
+ for(OL=1;OL>=0;OL--)for(const[o1,o2]of OL?[[1,0],[-1,0],[0,1],[0,-1]]:[[0,0]]){x.save();x.translate(o1+P.lean,o2+P.bob);
+  /* big bushy tail curling up behind him */
+  R(-11,-8,6,6,DE_F);R(-14,-15,7,8,DE_F);R(-16,-25,8,11,DE_F);R(-15,-32+tw,8,8,DE_F);R(-11,-35+tw,6,5,DE_F);R(-7,-34+tw,3,3,DE_F);
+  if(!OL){R(-15,-24,2,8,'#e8a868');R(-14,-31+tw,2,4,'#e8a868');R(-10,-34+tw,3,1,'#e8a868');R(-12,-14,2,5,DE_F2)}
+  const bk=miArm(-3,-20,P.ba,7,3,DE_F2,DE_F2,3);
+  miLeg(-4,P,DE_F2,DE_D,1,4);
+  /* chubby body with a cream belly */
+  R(-5,-24,10,4,DE_F);R(-6,-20,12,9,DE_F);R(-5,-11,10,2,DE_F);R(-1,-21,6,9,DE_C);
+  miLeg(1,P,DE_F,DE_D,0,4);
+  /* head: round, big eye, cream muzzle, buck teeth, tufted ears */
+  R(-5,-35,11,2,DE_F);R(-6,-33,13,8,DE_F);R(-5,-25,11,2,DE_F);R(-4,-39,3,5,DE_F);R(1,-39,3,5,DE_F);R(-4,-40,2,1,DE_D);R(1,-40,2,1,DE_D);
+  R(4,-30,6,5,DE_C);R(9,-30,2,2,'#2a120a');R(7,-25,3,2,'#fff');
+  if(!OL){R(-3,-38,1,3,'#e8a080');R(2,-38,1,3,'#e8a080');R(2,-32,3,3,'#fff');R(3,-31,2,2,au?'#ffb13d':'#150c1f');if(!au)R(4,-32,1,1,'#fff');R(-1,-28,3,2,'#e89a70');R(8,-25,1,2,'#d8d0c0')}
+  if(P.nut)deeNutR(bk[0],bk[1]-2,1);
+  /* front arm + the sack (or a nut when he has taken them out) */
+  const[hx,hy]=miArm(2,-20,P.fa,8,3,DE_F,DE_F,4);
+  if(P.nut)deeNutR(hx,hy-2,1);else if(!(f.st=='atk'&&f.mv=='s'&&f.t>=MV[37].s.h[0]&&f.t<MV[37].s.h[0]+8))deeSackR(hx,hy,P.fa,P.sk,P.full);
+  x.restore()}OL=0}
+/* the two thrown nuts: a fast straight one and a lob - each cracks on whoever it hits */
+function deeUpd(f,o,c){
+ for(let i=0;i<2;i++){const k='dn'+i;if(!f[k+'a'])continue;
+  f[k+'x']+=f[k+'v'];f[k+'y']+=f[k+'w'];f[k+'w']+=.16;f[k+'t']--;
+  E.push({k:'jj',t:'deenut',x:f[k+'x'],y:f[k+'y'],s:1.2,r:f[k+'t'],l:2,m:2});
+  let done=0;for(const q of TG(f,o)){if(q.out||q.inv>0||!jjHurt([f[k+'x']-4,f[k+'x']+4,f[k+'y']-4,f[k+'y']+4],q))continue;done=1;f.hit=1;
+   burst(f[k+'x'],f[k+'y'],10,[DE_N,DE_NC,'#fff','#e0a060'],2.4,12);ring(f[k+'x'],f[k+'y'],10,'#e0a060',8);txt(i?'BONK!':'CRACK!',q.x,q.y-50,'#ffb13d',7);
+   dmg(q,f,13,4.2,{kx:Math.sign(f[k+'v'])||f.f,ky:-.7,hs:6,sh:4});break}
+  if(!done&&(f[k+'t']<=0||f[k+'x']<-10||f[k+'x']>W+10||f[k+'y']>H+10||(f[k+'w']>0&&f[k+'y']>=gAt(f[k+'x'],f[k+'y']-2)))){done=1;burst(f[k+'x'],f[k+'y']-2,6,[DE_N,DE_NC,'#c8b090'],1.6,10,-.04)}
+  if(done)f[k+'a']=0}
+ return c}
+/* J: a swoosh as the sack comes down · K: NUTS OUT! */
+function deeAtk(f,o,m,t,s,Y,X){const h0=m.h[0];
+ if(!s){if(t==h0){const hx=f.x+f.f*20,hy=f.y-18;E.push({k:'sl',x:hx,y:hy,a:f.f>0?.7:-.7,len:20,l:9,m:9});burst(hx,hy+4,8,[DE_S,DE_S2,'#fff'],2.2,10);if(f.mv=='a')txt(['WHACK!','SMACK!','BONK!'][(fr>>2)%3],hx,hy-22,'#e8c890',6)}return}
+ if(t==2)txt('NUTS OUT!',f.x,f.y-50,'#e0a060',8);
+ if(t==8){burst(f.x+f.f*6,f.y-24,8,[DE_S,DE_N,'#fff'],1.6,10);ring(f.x+f.f*6,f.y-24,8,'#e0a060',6)}
+ if(t==h0){sh=Math.max(sh,3);
+  f.dn0a=1;f.dn0x=f.x+f.f*10;f.dn0y=f.y-24;f.dn0v=f.f*5.4;f.dn0w=-1.1;f.dn0t=60;
+  f.dn1a=1;f.dn1x=f.x+f.f*8;f.dn1y=f.y-28;f.dn1v=f.f*3.4;f.dn1w=-3.2;f.dn1t=70;
+  burst(f.x+f.f*10,f.y-24,6,['#fff','#e0a060'],2,8)}}
+/* L: DEE'S BIG NUTS */
+function deeUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){
+ if(t==2)say('HEH HEH... WANNA SEE MY NUTS?',8,'#e0a060');
+ if(t<14&&t%3==0){ring(f.x,f.y-26,8+t,'#e0a060',8);burst(f.x+rnd(-8,8),f.y-30,2,[DE_S,DE_N],1.4,10)}
+ if(t==14)near(18);
+ if(hi>=0){hit(5,{hs:5,sh:4});burst(X,Y+rnd(-6,6),8,['#fff',DE_S,DE_N],2.6,10);txt(['WHACK!','BONK!','SMACK!','THWACK!'][hi%4],X+rnd(-14,14),Y-30-rnd(0,8),'#ffe36b',8)}
+ if(t==58){f.jh=1;f.hx=f.x;f.fx=f.x;f.fy=f.y;say("DEE'S...",11,'#ffb13d')}
+ if(t>58&&t<=84){const k=(t-58)/26;f.y=f.fy-Math.sin(k*1.5708)*62;if(t%3==0)burst(f.x,f.y-40,2,[DE_S,'#fff'],1,8)}
+ if(t==84)txt('BIG NUTS!!!',W/2,56,'#ffe36b',13);
+ if(t>84&&t<u.fin){const k=(t-84)/(u.fin-84),d=X>f.fx?1:-1;f.f=d;f.x=f.fx+(X-d*12-f.fx)*k;f.y=f.fy-62*(1-k*k);if(t%2==0)burst(f.x,f.y-40,2,[DE_S,'#fff'],1.2,8)}
+ if(t==u.fin){f.x=X-f.f*12;f.y=f.fy;f.hx=undefined;f.jh=0;sh=Math.max(sh,16);crack(X,o.hy,12,'#8a5a2a');
+  for(let i=1;i<6;i++)ring(X,o.hy-8,14+i*16,i%2?'#e0a060':'#fff',14+i*3);burst(X,o.hy,50,[DE_S,DE_N,DE_NC,'#fff'],5.5,26,-.05);
+  E.push({k:'jj',t:'deesack',x:X,y:o.hy,l:34,m:34});for(const d of[-1,1])E.push({k:'jj',t:'deenut',x:X+d*6,y:o.hy-16,vx:d*2.2,vy:-3.4,s:2.6,l:34,m:34});fin(38,12)}
+ if(t>=u.end-1&&f.jh){f.hx=undefined;f.jh=0;if(f.fy!=null)f.y=f.fy}}
+/* effects: a nut (thrown, or the giant ones flying off after the smash) and the giant sack squashed on the ground */
+function deeNutE(X,Y,s,wb){const S=v=>Math.max(1,Math.round(v*s));X=Math.round(X);Y=Math.round(Y);
+ x.fillStyle='#150c1f';x.fillRect(X-S(2.5)-1,Y-S(2.5)-1,S(5)+2,S(2)+2);x.fillRect(X-S(2)-1,Y-S(.5),S(4)+2,S(3)+2);x.fillRect(X-S(1)-1,Y+S(2.5)-1,S(2)+2,S(1)+2);
+ x.fillStyle=DE_N;x.fillRect(X-S(2),Y-S(.5),S(4),S(3));x.fillRect(X-S(1),Y+S(2.5),S(2),S(1));x.fillStyle='#e0a060';x.fillRect(X-S(1.5),Y,S(1),S(1.5));
+ x.fillStyle=DE_NC;x.fillRect(X-S(2.5),Y-S(2.5),S(5),S(2));x.fillRect(X-S(.5)+wb,Y-S(3.5),S(1),S(1));x.fillStyle='#7a4a22';x.fillRect(X-S(1.5),Y-S(2),S(1),S(1));x.fillRect(X+S(.5),Y-S(2),S(1),S(1))}
+function deeE(e,p){const t=e.t;
+ if(t=='deenut'){const mv=e.vx!=null,el=mv?e.m-e.l:0,X=e.x+(mv?e.vx*el:0),Y=e.y+(mv?e.vy*el+.12*el*el:0),wb=((e.r!=null?e.r:el)>>2)&1?1:-1;if(mv)x.globalAlpha=Math.min(1,e.l/10);deeNutE(X,Y,e.s||1,wb);x.globalAlpha=1;return}
+ if(t=='deesack'){const k=e.l/e.m,X=e.x|0,Y=e.y|0,w=Math.round(26-6*k),h=Math.round(4+10*k);x.globalAlpha=Math.min(1,k*3);
+  x.fillStyle='#150c1f';for(let yy=-h-1;yy<=0;yy++){const ww=Math.round((w+1)*Math.sqrt(Math.max(0,1-(yy/(h+1))**2)));x.fillRect(X-ww-1,Y+yy,ww*2+2,1)}
+  for(let yy=-h;yy<=0;yy++){const ww=Math.round(w*Math.sqrt(Math.max(0,1-(yy/h)**2)));x.fillStyle=yy>-h*.4?DE_S2:DE_S;x.fillRect(X-ww,Y+yy,ww*2,1)}
+  x.fillStyle='#6a4a26';x.fillRect(X-2,Y-h-3,5,4);x.fillStyle='#a8884a';x.fillRect(X+6,Y-Math.round(h*.6),4,3);x.globalAlpha=1;return}}
 /* NESHAMA'S HAGBAHA vs ORIGIN OF ALL AURA MICHAEL: the two greatest powers are equal - both are beaten, the round is a DRAW (no one scores) */
 function michTie(f){if(mode=='train'||G.ko)return false;const g=F.find(q=>q!==f&&!q.out&&q.ch==36);if(!g)return false;
  fl={a:1,c:'#fffbe8',k:.025};sh=Math.max(sh,12);hs=Math.max(hs,24);txt('EQUAL POWER!',W/2,158,'#fff6c0',13);txt('THE TORAH MEETS THE ORIGIN',W/2,174,'#ffe36b',8);
@@ -2322,7 +2420,8 @@ const LORE=[
  'The farm boy born with inhuman strength. Before the Darkell, before godhood - just a mighty warrior who did not yet know the truth.',
  'Michael, drowned in the Darkell. Elegant, cruel, a mastermind of darkness - every step he takes leaves black diamonds behind.',
  'Awakened by grief. A semi-omnipotent immortal warrior on the bridge to godhood, with wings of light and a halo not yet complete.',
- 'The complete god: omnipotent, omnipresent, omniscient. The ruler of the Animerse protects every civilization from the Darkell and punishes all who do wrong.'];
+ 'The complete god: omnipotent, omnipresent, omniscient. The ruler of the Animerse protects every civilization from the Darkell and punishes all who do wrong.',
+ 'A tough little squirrel who never goes anywhere without his huge sack of nuts. In the Animerse he settles every fight the squirrel way - with one big, heavy SMASH.'];
 let loreTab=0,lorePg=0,loreSel=36;
 function loreOpen(){loreTab=0;lorePg=0;show('lore')}
 /* word-wrapped text in the game font */
@@ -2358,13 +2457,13 @@ function drawLore(){loreBg();loreHdr();
   if(lorePg>0)T('< A',W/2-50,194,7,'#cdb8ff');if(lorePg<LORE_STORY.length-1)T('D >',W/2+50,194,7,'#cdb8ff');
   T(lorePg<LORE_STORY.length-1?'A / D: TURN THE PAGE · Q: FIGHTERS':'THE END · Q: FIGHTERS',W/2,206,5,'#8a7aa8');return}
  /* fighters: a grid of heads, then the chosen fighter's lore */
- for(let i=0;i<CH.length;i++){const X=LGX+(i%LCOLS)*LCELL,Y=LGY+Math.floor(i/LCOLS)*LCELL,on=i==loreSel,mi=i>=33;
+ for(let i=0;i<CH.length;i++){const X=LGX+(i%LCOLS)*LCELL,Y=LGY+Math.floor(i/LCOLS)*LCELL,on=i==loreSel,mi=i>=33&&i<37;
   x.fillStyle=on?'#ffe36b':mi?'#6a4a1a':'#2a1d4a';x.fillRect(X,Y,LCELL-2,LCELL-2);x.fillStyle=on?'#3a2a10':'#140c26';x.fillRect(X+1,Y+1,LCELL-4,LCELL-4);headIcon(i,X+LCELL/2-1,Y+LCELL/2-1,LCELL-4)}
  const i=loreSel,C=CH[i],Y0=LGY+3*LCELL+4;x.fillStyle='rgba(15,8,35,.85)';x.fillRect(12,Y0,W-24,H-Y0-8);x.fillStyle=C.col;x.fillRect(12,Y0,W-24,1);
  x.globalAlpha=.2;x.fillStyle=C.col;x.fillRect(18,Y0+5,64,H-Y0-20);x.globalAlpha=1;spr({ch:i,f:1,st:'idle',vx:0,air:0,mv:null,t:0},50,H-14,i==27?1.2:1.7);
  T(C.n,92,Y0+11,i==36?8:9,C.col,'left');T((C.mv||[]).map(s=>s.replace(/\s+/,' ')).join('  ·  '),92,Y0+22,4.6,'#9a8ac8','left');
  loreWrap(LORE[i]||'',92,Y0+36,W-112,6,'#f0eaff',9.5);
- if(i>=33)T('THE ANIMERSE · MICHAEL, FORM '+(i-32)+' OF 4',W-20,H-15,5,'#ffe36b','right');T('ARROWS / WASD: CHOOSE · Q: STORY',92,H-15,4.6,'#8a7aa8','left')}
+ if(i>=33&&i<37)T('THE ANIMERSE · MICHAEL, FORM '+(i-32)+' OF 4',W-20,H-15,5,'#ffe36b','right');T('ARROWS / WASD: CHOOSE · Q: STORY',92,H-15,4.6,'#8a7aa8','left')}
 
 /* ---------- ONLINE: full-state resync ----------
    Every second the host (slot 0) sends its complete confirmed game state, not just positions + HP. If anything differs
