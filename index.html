@@ -233,6 +233,11 @@ CH.push({id:'dee',n:'DEE',col:'#d0843e',mv:['J  SACK SMASH','K  NUTS OUT!','L  D
 MV.push(Object.assign({a:{d:24,h:[8,11],dm:12,kb:3.4,rx:34,lg:1.2},s:{d:40,h:[16,16],dm:24,kb:4.5,rx:150,lg:0}},AIRMV,TILMV));
 KIT.push({...KD,spd:1.75,jmp:1.08,dcd:34,p:'SQUIRREL: QUICK FEET, BIG JUMPS · K: TAKES THE 2 NUTS OUT OF THE SACK AND THROWS THEM'});
 U.push({hits:[30,38,46,54],fin:100,end:126});JJ.push({sh:''});
+/* ---------- CHAINSAW MAN (38): J chainsaw-arm slash, K spinning chainsaw sweep, L "DEVIL'S REV" (cord pull, a storm of chainsaw cuts, one huge finishing rip) ---------- */
+CH.push({id:'chainsawman',n:'CHAINSAW MAN',col:'#ff6a1c',mv:['J  CHAINSAW ARM SLASH','K  SPINNING SAW SWEEP','L  DEVIL\'S REV'],ut:["DEVIL'S",'REV']});
+MV.push(Object.assign({a:{d:22,h:[6,9],dm:Math.round(7*1.5),kb:2.8,rx:40,lg:1.4},s:{d:36,h:[12,31],dm:6,kb:2,rx:46,lg:0}},AIRMV,TILMV));
+KIT.push({...KD,hm:210,spd:1.7,jmp:1.05,kbm:.9,p:'DEVIL HUNTER: HEALS 15% OF DAMAGE DEALT · EVERY 3RD HIT REVS UP (+30% DMG) · 10% LESS KNOCKBACK · K: SPINNING CHAINSAW SWEEP'});
+U.push({hits:[40,46,52,58,64,70,76],fin:96,end:124});JJ.push({sh:''});
 /* ---------- BALANCE UPDATE (tuned with CPU-vs-CPU round robins). Neshama Tehora (25) is intentionally untouched ---------- */
 KIT[10].spd=1.58;MV[10].s.h=[15,15];MV[10].s.d=42;           /* All Might: walks a bit faster, Detroit Smash comes out sooner */
 MV[7].s.h=[13,13];MV[7].s.d=34;                               /* Gojo: Reversal Red comes out sooner */
@@ -250,8 +255,9 @@ MV[20].s.dm-=3;MV[20].s.rx=70;                               /* Jolyne: String L
 KIT[13].kbm=1;                                                /* Jonathan: normal knockback */
 MV[17].a.dm-=1;                                               /* Josuke: Dora Punch a little lighter */
 MV[7].a.dm+=1;                                                /* Gojo: teleport punch a little harder */
-var G5W=20,G5D=1.085,G5T=.95,G5R=1.05,G5C=1.12;   /* Gear 5: frames of warning before Gum Gum Lightning lands (the strike spot is marked on the ground) */
-KIT[5].chg*=G5C;KIT[5].p='FLOATY · STRONGER, TOUGHER, FASTER MANA · LIGHTNING IS MARKED BEFORE IT STRIKES, CAN\'T BE INTERRUPTED';  /* Gear 5 buffs (tuned to A tier) */
+var G5W=20,G5D=1.085*1.1,G5T=.95*.9,G5R=1.05*1.15,G5C=1.12*1.05;   /* Gear 5: frames of warning before Gum Gum Lightning lands (the strike spot is marked on the ground) */
+KIT[5].chg*=G5C;MV[5].a.rx=Math.round(MV[5].a.rx*1.15);MV[5].s.rx=Math.round(MV[5].s.rx*1.15);   /* Gear 5: +15% range on his projectiles / reach too (melee hitboxes: G5R) */
+KIT[5].p='FLOATY · +15% RANGE · +10% DMG · -10% DMG TAKEN · FASTER MANA · LIGHTNING IS MARKED BEFORE IT STRIKES, CAN\'T BE INTERRUPTED';  /* Gear 5 buffs (tuned to A tier) */
 const UC=f=>kt(f).uc,RCD=900;/* recovery cooldown: 900 frames = 15 seconds */
 let RS=1,SIM=0;/* online: effects use a seeded generator that is rolled back with the game, so particles do not flicker when frames are re-simulated */
 const rnd=(a,b)=>{if(!SIM)return a+Math.random()*(b-a);RS=RS+0x6D2B79F5|0;let t=Math.imul(RS^RS>>>15,1|RS);t=t+Math.imul(t^t>>>7,61|t)^t;return a+((t^t>>>14)>>>0)/4294967296*(b-a)};
@@ -407,6 +413,7 @@ else if(e.k=='t'){if(CAM.on&&e.x==W/2)continue;x.globalAlpha=Math.min(1,p*3);T(e
 const PC=['#1c2754','#1a1e29','#2e8f4e','#ff8a1c','#2a56b8','#f4f4ff','#ff7a14','#1b1e36','#1b1e36','#1a1a22','#2a56b8','#4a1418','#8a6a4a'],AC=['#232f66','#2a9d5c','#2e8f4e','#ff8a1c','#f5c9a0','#f5c9a0','#f5c9a0','#22264a','#22264a','#f4f0e6','#2a56b8','#7a2a2a','#f4f4f0'],SHc=['#0d0f1a','#0d0f1a','#c4283c','#1d2a5c','#8a5a30','#e0a37a','#2a4fb8','#0d0f1a','#0d0f1a','#e8e0d0','#c4283c','#3a2a2a','#4a3020'],HCc=['#f5c9a0','#f5c9a0','#c4283c','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f4f4ff','#d8b878','#f5c9a0'],SK='#f5c9a0';
 PC.push('#5a4a3a','#3a3a4a','#1a1a2a','#e8c030','#2a1a4a','#6a4aa0','#ff6fc8','#2e8f4e','#1a1a2a','#4a3a6a','#2a2a3a','#e0d8c0');AC.push('#2a3f7a','#f5c9a0','#1a1a2a','#ffd23f','#2a1a4a','#6a4aa0','#ff6fc8','#f5c9a0','#1a1a2a','#e8c8b0','#2a3a5a','#d8a878');SHc.push('#2a1a10','#5a3a20','#3a2a2a','#1a1a2a','#1a1a2a','#2a1a1a','#2a1a1a','#2a1a1a','#1a1a2a','#2a1a1a','#1a1a1a','#8a6a4a');HCc.push('#f5c9a0','#6a4a2a','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#f5c9a0','#a8704a','#e8c8b0','#f5c9a0','#d8a878');PC.push('#3a5a9a');AC.push('#e4e4de');SHc.push('#e8e8e8');HCc.push('#f5c9a0');PC.push('#2a2a34');AC.push('#34303e');SHc.push('#1a1a22');HCc.push('#f5c9a0');PC.push('#e8603a');AC.push('#e8603a');SHc.push('#3a2a2a');HCc.push('#f5c9a0');PC.push('#3a5a9a');AC.push('#f5c9a0');SHc.push('#f0f0f0');HCc.push('#f5c9a0');PC.push('#2a2a34');AC.push('#1c1c26');SHc.push('#2a2018');HCc.push('#3c3c4c');PC.push('#e8e4d0','#f4f0f8','#2a2a30');AC.push('#e8e4d0','#f4f0f8','#1e1e24');SHc.push('#6a4a2a','#e8c040','#3a2a1e');HCc.push('#6a4a2a','#f5c9a0','#6a5a3a');PC.push('#4a5a7a','#17121f','#c8c8dc','#e8a020');AC.push('#d8935a','#17121f','#f0d8c0','#fff0b0');SHc.push('#4a3020','#2a2238','#e8c040','#fffbe8');HCc.push('#d8935a','#ece4f4','#f0d8c0','#fffbe8');PC[3]='#2a2a3a';AC[3]='#ff8a1c';SHc[3]='#3a3a48';
 HCc.push('#d0843e');PC.push('#d0843e');AC.push('#d0843e');SHc.push('#5a2e14');  /* Dee (37) */
+HCc.push('#ff6a1c');PC.push('#2a2a3a');AC.push('#e8e4dc');SHc.push('#150c0c');  /* Chainsaw Man (38) */
 
 /* ---------- JOJO: sprites (called inside spr, local coords facing right, feet at 0,0) ---------- */
 function jjBack(f,ch,L,ty,air){const sw=(Math.abs(f.vx)>.4||air||f.st=='dash'?2:0)+((fr>>4)&1),fm=f.fm||0;
@@ -678,7 +685,7 @@ function jjFx(k,X,Y,o,f){
   return}
  /* ultimate finishers */
  fl={a:1,c:'#fff',k:.04};dark=Math.max(dark,22);burst(X,Y,80,[sc,'#fff',c,'#ffe36b'],8,30);for(let i=1;i<6;i++)ring(X,Y,18+i*18,i%2?sc:'#fff',10+i*4);crack(X,gAt(X,o.y),8,sc);
- const m=f.uf||0,U2={3:['SIX PATHS MODE!','TAILED BEAST BOMB!','BARYON RASENGAN!'],13:'SUNLIGHT YELLOW OVERDRIVE!',14:'HAMON OVERDRIVE!',16:'WRYYYYYY!',17:'RESTORE!',18:'BITES THE DUST!',19:['LIFE OVERLOAD!','RETURN TO ZERO!'],20:'STONE OCEAN!',21:['MELT YOUR HEART!','GRAVITY INVERSION!','THE NEW WORLD!'],22:['KING CRIMSON ARM!','YOUR TIME WAS ERASED!'],23:['THE STONE MASK!','VAPORIZATION FREEZING!'],24:['BRILLIANT BLADES!','ERUPTION!'],26:'SUSANOO: PLANET SPLITTER!',27:'BELLY FLOP!',28:'MONIC SONIC!',29:'DARK STRIKE!',30:'LIGHT ARROW!',31:'SEAL OF THE SAGES!',32:['GANON!','TWIN BLADE RAMPAGE!'],33:'INHUMAN STRENGTH!',34:'DARKELL SHATTER!',35:'BRIDGE OF GODHOOD!',36:'JUDGMENT OF THE ORIGIN!',37:"DEE'S BIG NUTS!"}[ch];
+ const m=f.uf||0,U2={3:['SIX PATHS MODE!','TAILED BEAST BOMB!','BARYON RASENGAN!'],13:'SUNLIGHT YELLOW OVERDRIVE!',14:'HAMON OVERDRIVE!',16:'WRYYYYYY!',17:'RESTORE!',18:'BITES THE DUST!',19:['LIFE OVERLOAD!','RETURN TO ZERO!'],20:'STONE OCEAN!',21:['MELT YOUR HEART!','GRAVITY INVERSION!','THE NEW WORLD!'],22:['KING CRIMSON ARM!','YOUR TIME WAS ERASED!'],23:['THE STONE MASK!','VAPORIZATION FREEZING!'],24:['BRILLIANT BLADES!','ERUPTION!'],26:'SUSANOO: PLANET SPLITTER!',27:'BELLY FLOP!',28:'MONIC SONIC!',29:'DARK STRIKE!',30:'LIGHT ARROW!',31:'SEAL OF THE SAGES!',32:['GANON!','TWIN BLADE RAMPAGE!'],33:'INHUMAN STRENGTH!',34:'DARKELL SHATTER!',35:'BRIDGE OF GODHOOD!',36:'JUDGMENT OF THE ORIGIN!',37:"DEE'S BIG NUTS!",38:"DEVIL'S REV!"}[ch];
  txt(Array.isArray(U2)?U2[m]:U2,Math.max(70,Math.min(W-70,X)),Y-34,c,12);
  if(ch==13||ch==14)for(let i=0;i<6;i++){const a=i*1.047;zap(X,Y,X+Math.cos(a)*44,Y+Math.sin(a)*44,[['#ffd23f',4],['#fff',1]],16,6)}
  if(ch==16||ch==18||(ch==24&&m))burst(X,Y,50,FIRE,7,28,-.04);
@@ -1236,6 +1243,8 @@ HB[35]=JSON.parse(JSON.stringify(HB[0]));HB[35].a=[2,26,-34,-8];delete HB[35].s;
 HB[36]=JSON.parse(JSON.stringify(HB[0]));HB[36].a=[2,28,-36,-8];delete HB[36].s;
 /* Dee (37): J is the sack swing; K (the nuts) is its own projectile */
 HB[37]=JSON.parse(JSON.stringify(HB[0]));HB[37].a=[2,34,-38,-2];delete HB[37].s;
+/* Chainsaw Man (38): J is the chainsaw arm (a sword-like arc); K (the spinning sweep) is handled on its own */
+HB[38]=JSON.parse(JSON.stringify(HB[1]));HB[38].a=[2,42,-42,-4];delete HB[38].s;
 /* ---------- HOKAGE NARUTO ---------- */
 /* per-form colours for pants (0) / sleeves (1) */
 function jjCol(f,i,def){if(f.ch==32&&f.fm==1)return[f.sk=='phantom'?'#1a2a1e':'#3a2a1e',f.sk=='phantom'?'#2a3a2a':'#4a3a2a'][i];if(f.ch==3&&f.fm==1)return['#3a2a10','#ffd23f'][i];return def}
@@ -2049,7 +2058,7 @@ function miArm(x0,y0,a,l,w,c,hc,hs){const e=x0+Math.cos(a)*l,d=y0+Math.sin(a)*l,
 function miLeg(x0,P,pc,bc,bk,wd){wd=wd||4;const s=bk?-P.w:P.w,ay=P.air?-2:0,ax=P.air?(bk?-2:2):0;R(x0,-11,wd,6,pc);R(x0+s+ax,-6+ay,wd,4,pc);R(x0+s+ax,-2+ay,wd+2,2,bc)}
 
 /* ---------------- the sprite ---------------- */
-function michSpr(f){if(f.ch==37)return deeSpr(f);const ch=f.ch,P=miPose(f),g=ch==36;
+function michSpr(f){if(f.ch==37)return deeSpr(f);if(f.ch==38)return csmSpr(f);const ch=f.ch,P=miPose(f),g=ch==36;
  if(g){x.globalAlpha=.25+.08*Math.sin(fr*.2);x.fillStyle='#ffe36b';x.fillRect(-5,-22,10,22);x.fillStyle='#fff6c0';x.fillRect(-2,-22,4,22);x.globalAlpha=.5;x.fillStyle='#ffe36b';x.fillRect(-8,-1,16,1);x.globalAlpha=1;
   x.save();x.translate(0,-22+Math.round(Math.sin(fr*.08)*2));x.scale(1.1,1.1);miAura(f,P)}
  if(ch==35)miHalo(f,P,0);
@@ -2184,15 +2193,16 @@ function michBlock(o,f){if(o.ch==36&&f&&f!==o){if(fr%10==0){txt('NO EFFECT',o.x,
  burst(o.x,o.y-18,12,['#d080ff','#fff','#2a1040'],2,12);txt('DARKELL VEIL!',o.x,o.y-50,'#d080ff',8);txt('...too slow.',o.x,o.y-41,'#c0a8e0',5.5);return true}
 /* damage dealt multiplier (INHUMAN STRENGTH) */
 function michDm(o,f){if(f===o)return 1;if(f.ch==33&&(f.mic||0)>=2){f.mis=1;return 2}
- /* ORIGIN OF ALL AURA: his J attacks erase the foe - an instant win */if(f.ch==36){f.oer=1;return 99}if(f.ch==34)return 1.4;return 1}
+ /* ORIGIN OF ALL AURA: his J attacks erase the foe - an instant win */if(f.ch==36){f.oer=1;return 99}if(f.ch==38){f.csn=(f.csn||0)+1;if(f.csn%3==0){f.csr=1;return 1.3}return 1}if(f.ch==34)return 1.4;return 1}
 function michAfter(o,f,dm){
+ if(f!==o&&f.ch==38&&dm>0){f.hp=Math.min(f.hm,f.hp+dm*.15);if(f.csr){f.csr=0;txt('REV UP!',o.x,o.y-58,'#ff8a3c',8);burst(o.x,o.y-18,10,['#ff6a1c','#fff','#8a1420'],3,12)}}
  if(f!==o&&f.ch==33){if(f.mis){f.mis=0;f.mic=0;txt('INHUMAN SMASH!',o.x,o.y-58,'#ffb13d',9);ring(o.x,o.y-18,30,'#e0a040',12);burst(o.x,o.y-18,16,['#e0a040','#fff','#8a6a4a'],3.5,16);sh=Math.max(sh,9);o.vx*=1.6;o.vy*=1.4}else f.mic=Math.min(2,(f.mic||0)+1)}
  if(f!==o&&f.ch==34&&o.hp>0){if(!(o.rev>0))txt('CONTROLS HIJACKED!',o.x,o.y-48,'#c080ff',6);o.rev=Math.max(o.rev||0,150)}
  if(f!==o&&f.ch==36&&f.oer){f.oer=0;fl={a:1,c:'#fffbe8',k:.03};txt('ERASED.',W/2,70,'#fff',16);txt('ORIGIN OF ALL AURA',W/2,86,'#ffe36b',8);for(let i=1;i<6;i++)ring(o.x,o.y-18,12+i*14,miRb(i),14+i*3);burst(o.x,o.y-18,40,['#fff','#ffe36b',...MI_RB],5,24)}
  if(o.ch==35&&o.hp<=0&&!o.sv&&!G.ko&&f.ch!=36){o.sv=1;o.hp=35;txt('IMMORTAL!',Math.max(60,Math.min(W-60,o.x)),o.y-58,'#fff6c0',11);txt('THE BRIDGE DOES NOT LET HIM DIE',Math.max(80,Math.min(W-80,o.x)),o.y-46,'#ffe36b',6);
   fl={a:.6,c:'#fff6c0',k:.05};for(let i=1;i<4;i++)ring(o.x,o.y-18,12+i*12,i%2?'#ffe36b':'#fff',14+i*3);burst(o.x,o.y-18,24,['#fff','#ffe36b','#9ff0ff'],3.5,18,-.05)}}
 /* K moves */
-function michAtk(f,o,m,t,s,Y,X){const ch=f.ch;if(ch==37)return deeAtk(f,o,m,t,s,Y,X);
+function michAtk(f,o,m,t,s,Y,X){const ch=f.ch;if(ch==37)return deeAtk(f,o,m,t,s,Y,X);if(ch==38)return csmAtk(f,o,m,t,s,Y,X);
  if(!s){if(t!=m.h[0])return;const hx=f.x+f.f*20,hy=f.y-20;
   if(ch==33){burst(hx,hy,8,['#e0a040','#fff','#8a6a4a'],2.4,10);ring(hx,hy,8,'#e0a040',6)}
   if(ch==34)E.push({k:'sl',x:f.x+f.f*22,y:hy,a:f.f>0?-.5:.5,len:22,l:10,m:10});
@@ -2213,7 +2223,7 @@ function michAtk(f,o,m,t,s,Y,X){const ch=f.ch;if(ch==37)return deeAtk(f,o,m,t,s,
   if(t>=m.h[0]&&t<=m.h[1]){const x0=f.x+f.f*14,x1=f.f>0?W+4:-4,y=f.y-22;E.push({k:'jj',t:'mibm',x0,x1,y,w:t==m.h[1]?9:5+(t%3),l:2,m:2});if(t==m.h[0]){sh=Math.max(sh,4);fl={a:.3,c:'#fff6c0',k:.05}}
    if((t-m.h[0])%5==0||t==m.h[1]){const B=f.f>0?[x0,x1,y-5,y+5]:[x1,x0,y-5,y+5],last=t==m.h[1];for(const q of TG(f,o))if(!q.out&&!(q.inv>0)&&jjHurt(B,q))dmg(q,f,last?12:4,last?6.5:.5,{kx:f.f,ky:last?-.8:-.1,hs:last?8:2,sh:last?6:2})}}return}}
 /* ultimates */
-function michUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){const c=f.ch;if(c==37)return deeUlt(f,o,u,t,X,Y,hi,near,hit,fin,say);
+function michUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){const c=f.ch;if(c==37)return deeUlt(f,o,u,t,X,Y,hi,near,hit,fin,say);if(c==38)return csmUlt(f,o,u,t,X,Y,hi,near,hit,fin,say);
  if(c==33){/* FARMHAND FURY: a roar, a storm of fists, a leap - and a slam that splits the earth */
   if(t==2)say('HRAAAAAGH!',12,'#e0a040');if(t<14&&t%3==0){ring(f.x,f.y-18,8+t,'#e0a040',8);burst(f.x+rnd(-8,8),f.y,3,['#8a6a4a','#c8b090'],1.5,10,-.04)}
   if(t==14)near(16);
@@ -2251,6 +2261,7 @@ function michUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){const c=f.ch;if(c==37)return d
   if(t==66){txt('JUDGMENT.',W/2,74,'#ffe36b',13);E.push({k:'jj',t:'mijd',x:X,y:o.hy,l:30,m:30})}
   if(t==u.fin){fl={a:1,c:'#fffbe8',k:.03};for(let i=1;i<6;i++)ring(X,Y,14+i*16,miRb(i),14+i*3);burst(X,Y,50,['#fff','#ffe36b',...MI_RB],6,26);fin(38,12)}}}
 function michGim(f,s){switch(f.ch){
+ case 38:return(f.csn||0)%3==2?['NEXT HIT: REV UP! (+30%)','#ff8a3c']:['DEVIL HUNTER: HEALS 15% OF DAMAGE','#ff6a1c'];
  case 37:return f.dn0a||f.dn1a?['NUTS FLYING!','#ffb13d']:['K: NUTS OUT! · L: DEE\'S BIG NUTS','#e0a060'];
  case 33:return(f.mic||0)>=2?['NEXT HIT: INHUMAN SMASH!','#ffb13d']:['INHUMAN STRENGTH '+(f.mic||0)+'/2','#c9a070'];
  case 34:return f.dpc>0?['H: PUPPET '+s(f.dpc)+' · +40% DMG','#7a5a9a']:['H: PUPPET READY · +40% DMG','#d080ff'];
@@ -2363,6 +2374,54 @@ function deeE(e,p){const t=e.t;
   x.fillStyle='#150c1f';for(let yy=-h-1;yy<=0;yy++){const ww=Math.round((w+1)*Math.sqrt(Math.max(0,1-(yy/(h+1))**2)));x.fillRect(X-ww-1,Y+yy,ww*2+2,1)}
   for(let yy=-h;yy<=0;yy++){const ww=Math.round(w*Math.sqrt(Math.max(0,1-(yy/h)**2)));x.fillStyle=yy>-h*.4?DE_S2:DE_S;x.fillRect(X-ww,Y+yy,ww*2,1)}
   x.fillStyle='#6a4a26';x.fillRect(X-2,Y-h-3,5,4);x.fillStyle='#a8884a';x.fillRect(X+6,Y-Math.round(h*.6),4,3);x.globalAlpha=1;return}}
+/* =====================================================================================================================
+   CHAINSAW MAN (38) - a devil hunter with a chainsaw head and chainsaw arms
+   J CHAINSAW ARM SLASH · K SPINNING SAW SWEEP: both arms spin and shred whatever is in front (4 cuts + a launching finisher)
+   L DEVIL'S REV: pulls the cord, a storm of chainsaw cuts, then one huge finishing rip
+   passive: heals 15% of the damage he deals · every 3rd hit revs up (+30% damage)
+   ===================================================================================================================== */
+const CS_O='#ff6a1c',CS_O2='#c8400c',CS_W='#e8e4dc',CS_B='#2a2a3a',CS_R='#8a1420',CS_M='#cfd3df';
+function csmPose(f){const P=miPose(f),st=f.st,t=f.t||0,mv=f.mv||'';P.rev=st=='atk'||P.ult;
+ if(st=='atk'&&mv=='s'){if(t<12){P.fa=-1.6;P.ba=-2.4}else{P.fa=Math.sin(fr*.9)*.6;P.ba=3.14+Math.sin(fr*.9)*.6;P.lean=1}}
+ if(P.ult){const u=t;
+  if(u<14){P.fa=-2.2;P.ba=-1.6}
+  else if(u<86){P.fa=Math.sin(u*.7)*.9;P.ba=3.14+Math.sin(u*.7)*.9;P.lean=1}
+  else{P.fa=-1.7;P.ba=-2.2}}
+ return P}
+/* a chainsaw blade from (x0,y0) along angle a, teeth running along it */
+function csmBlade(x0,y0,a,l,rev){const c=Math.cos(a),sn=Math.sin(a);ln(x0,y0,x0+c*l,y0+sn*l,CS_M,3);
+ if(!OL)for(let i=2;i<l;i+=3){const on=(i+(rev?fr*2:fr>>1))%6<3,px=Math.round(x0+c*i-sn*2),py=Math.round(y0+sn*i+c*2);R(px,py,1,1,on?'#fff':'#555')}}
+function csmSpr(f){const P=csmPose(f),au=P.ult,rev=P.rev;
+ if(au){x.globalAlpha=.22+.1*Math.sin(fr*.3);x.fillStyle='#ff3a1c';x.fillRect(-9,-46,18,46);x.globalAlpha=1}
+ for(OL=1;OL>=0;OL--)for(const[o1,o2]of OL?[[1,0],[-1,0],[0,1],[0,-1]]:[[0,0]]){x.save();x.translate(o1+P.lean,o2+P.bob);
+  const bk=miArm(-3,-22,P.ba,8,3,CS_W,CS_O,4);csmBlade(bk[0],bk[1],P.ba,10,rev);
+  miLeg(-4,P,CS_B,'#150c0c',1,4);
+  /* white shirt, dark red tie */
+  R(-6,-26,12,14,CS_W);R(-1,-26,3,10,CS_R);if(!OL){R(-6,-14,12,2,CS_B)}
+  miLeg(1,P,CS_B,'#150c0c',0,4);
+  /* orange head with the chainsaw blade on top, a big eye and a jagged grin */
+  R(-5,-37,11,11,CS_O);R(-4,-38,9,1,CS_O);R(0,-49,3,12,CS_M);
+  if(!OL){for(let i=0;i<5;i++)R(i%2?3:-1,-48+i*2,1,1,(i+(fr>>2))%2?'#fff':'#555');R(-5,-30,11,1,CS_O2);
+   R(2,-34,4,4,'#fff');R(4,-33,2,2,'#150c1f');R(1,-28,7,2,'#fff');R(2,-27,1,1,'#150c1f');R(4,-27,1,1,'#150c1f');R(6,-27,1,1,'#150c1f')}
+  const[hx,hy]=miArm(3,-22,P.fa,8+P.fl,4,CS_W,CS_O,5);csmBlade(hx,hy,P.fa,14+(rev?6:0),rev);
+  x.restore()}OL=0}
+/* J: a swoosh of sparks · K: SPINNING SAW SWEEP - four cuts in front of him, then a launching finisher */
+function csmAtk(f,o,m,t,s,Y,X){const h0=m.h[0];
+ if(!s){if(t==h0){const hx=f.x+f.f*24,hy=f.y-22;E.push({k:'sl',x:hx,y:hy,a:f.f>0?.6:-.6,len:24,l:9,m:9});burst(hx,hy,8,[CS_O,'#fff','#ffd23f'],2.4,10);if(f.mv=='a')txt(['VRRRM!','RIP!','SHRED!'][(fr>>2)%3],hx,hy-22,'#ff8a3c',6)}return}
+ if(t==2)txt('SAW SWEEP!',f.x,f.y-50,'#ff8a3c',8);
+ if(t<h0&&t%3==0)burst(f.x+f.f*10,f.y-22,3,[CS_O,'#fff'],1.4,8);
+ if(t>=h0&&t<=m.h[1]){f.x=Math.max(8,Math.min(W-8,f.x+f.f*1.0));
+  const B=f.f>0?[f.x+2,f.x+48,f.y-44,f.y-2]:[f.x-48,f.x-2,f.y-44,f.y-2],cut=(t-h0)%5==0&&t<m.h[1]-2,last=t==m.h[1];
+  if(cut||last){burst(f.x+f.f*30,f.y-22,6,['#fff',CS_O,'#8a1420'],2.6,10);sh=Math.max(sh,last?6:2);
+   for(const q of TG(f,o))if(!q.out&&!(q.inv>0)&&jjHurt(B,q)){f.hit=1;dmg(q,f,last?12:4,last?6:.6,{kx:f.f,ky:last?-.9:-.1,hs:last?8:3,sh:last?6:2});if(!last)q.stun=Math.max(q.stun,8)}}}}
+/* L: DEVIL'S REV */
+function csmUlt(f,o,u,t,X,Y,hi,near,hit,fin,say){
+ if(t==2)say('WANNA SEE A REAL DEVIL?',8,'#ff8a3c');
+ if(t<14&&t%3==0){ring(f.x,f.y-24,8+t,'#ff6a1c',8);burst(f.x+rnd(-8,8),f.y-30,2,[CS_O,'#fff'],1.4,10)}
+ if(t==14){near(18);say('VRRRRRRM!!',11,'#ffd23f');fl={a:.4,c:'#ff6a1c',k:.05}}
+ if(hi>=0){hit(4,{hs:4,sh:4});burst(X,Y+rnd(-6,6),8,['#fff',CS_O,CS_R],2.6,10);txt(['VRRRM!','SHRED!','RIP!','CHOP!'][hi%4],X+rnd(-14,14),Y-30-rnd(0,8),'#ffe36b',8)}
+ if(t>14&&t<u.fin&&t%4==0)E.push({k:'sl',x:X+rnd(-16,16),y:Y+rnd(-14,14),a:rnd(-1,1),len:26,l:8,m:8});
+ if(t==u.fin){sh=Math.max(sh,16);crack(X,o.hy,12,'#8a1420');for(let i=1;i<6;i++)ring(X,o.hy-8,14+i*16,i%2?'#ff6a1c':'#fff',14+i*3);burst(X,o.hy,50,[CS_O,CS_R,'#fff','#ffd23f'],5.5,26,-.05);txt("DEVIL'S REV!",W/2,56,'#ffe36b',13);fin(30,10)}}
 /* NESHAMA'S HAGBAHA vs ORIGIN OF ALL AURA MICHAEL: the two greatest powers are equal - both are beaten, the round is a DRAW (no one scores) */
 function michTie(f){if(mode=='train'||G.ko)return false;const g=F.find(q=>q!==f&&!q.out&&q.ch==36);if(!g)return false;
  fl={a:1,c:'#fffbe8',k:.025};sh=Math.max(sh,12);hs=Math.max(hs,24);txt('EQUAL POWER!',W/2,158,'#fff6c0',13);txt('THE TORAH MEETS THE ORIGIN',W/2,174,'#ffe36b',8);
@@ -2421,7 +2480,8 @@ const LORE=[
  'Michael, drowned in the Darkell. Elegant, cruel, a mastermind of darkness - every step he takes leaves black diamonds behind.',
  'Awakened by grief. A semi-omnipotent immortal warrior on the bridge to godhood, with wings of light and a halo not yet complete.',
  'The complete god: omnipotent, omnipresent, omniscient. The ruler of the Animerse protects every civilization from the Darkell and punishes all who do wrong.',
- 'A tough little squirrel who never goes anywhere without his huge sack of nuts. In the Animerse he settles every fight the squirrel way - with one big, heavy SMASH.'];
+ 'A tough little squirrel who never goes anywhere without his huge sack of nuts. In the Animerse he settles every fight the squirrel way - with one big, heavy SMASH.',
+ 'A devil hunter bonded with the Chainsaw Devil. Pull the cord and the Animerse learns what a boy who just wants a normal life can do with chainsaws for arms.'];
 let loreTab=0,lorePg=0,loreSel=36;
 function loreOpen(){loreTab=0;lorePg=0;show('lore')}
 /* word-wrapped text in the game font */
@@ -2565,7 +2625,7 @@ if(t==1){ring(f.x,f.y-4,26,'#fff',16);burst(f.x,f.y-4,14,['#fff','#dfe6ff'],2.5,
 if(t==16){haki(f.x,f.y-20,1);txt("CONQUEROR'S HAKI!",f.x,f.y-66,'#ff5a6a',7)}
 if(t==26)txt('GUM GUM...',f.x,f.y-58,'#ffe36b',9);
 if(t>=6&&t<m.h[0]){E.push({k:'o',x:hx,y:hy,r:(3+Math.min(1,(t-6)/(m.h[0]-6))*6)|0,l:2,m:2});if(t%2==0)zap(hx,hy,hx+rnd(-26,26),hy+rnd(-26,26),[['#3fa9ff',3],['#fff',1]],5,3);if(t%3==0)ring(hx,hy,6+t*.45,t%2?'#3fa9ff':'#fff',5)}
-if(t==m.h[0]-G5W){const dx=o.x-f.x,fw=dx*f.f>0;f.tx=f.x+f.f*(fw?Math.max(50,Math.min(206,Math.abs(dx))):133);f.ty=gAt(f.tx,f.y)}if(t>m.h[0]-G5W&&t<=m.h[0]+3)E.push({k:'jj',t:'warn',x:f.tx,y:f.ty,k2:(m.h[0]+3-t)/(G5W+3),l:2,m:2});if(t==m.h[0]){lbolt(hx,hy,f.tx,f.ty,14);burst(hx,hy,16,['#3fa9ff','#fff','#9fe3ff'],4,12);fl={a:.5,c:'#dff6ff',k:.1};sh=Math.max(sh,4);f.vy=-1}
+if(t==m.h[0]-G5W){const dx=o.x-f.x,fw=dx*f.f>0;f.tx=f.x+f.f*(fw?Math.max(50,Math.min(Math.round(206*1.15),Math.abs(dx))):133);f.ty=gAt(f.tx,f.y)}if(t>m.h[0]-G5W&&t<=m.h[0]+3)E.push({k:'jj',t:'warn',x:f.tx,y:f.ty,k2:(m.h[0]+3-t)/(G5W+3),l:2,m:2});if(t==m.h[0]){lbolt(hx,hy,f.tx,f.ty,14);burst(hx,hy,16,['#3fa9ff','#fff','#9fe3ff'],4,12);fl={a:.5,c:'#dff6ff',k:.1};sh=Math.max(sh,4);f.vy=-1}
 if(t==m.h[0]+3){crack(f.tx,f.ty,6,'#3fa9ff');if(Math.abs(o.x-f.tx)<36&&o.y>f.ty-52&&o.y<f.ty+14){f.hit=1;dmg(o,f,m.dm,m.kb,{gl:1,hs:14,sh:10})}else{ring(f.tx,f.ty-6,34,'#9fe3ff',14);burst(f.tx,f.ty-6,18,['#3fa9ff','#fff'],4,16)}}}}
 else if(ch==6){if(!s){if(t==m.h[0]-2)burst(X+f.f*6,Y,5,['#ffd23f','#fff'],2.2,8)}
 else{const hx=f.x+f.f*12;if(t<m.h[0])E.push({k:'o',x:hx,y:Y,r:(1+t/m.h[0]*3)|0,l:2,m:2});
