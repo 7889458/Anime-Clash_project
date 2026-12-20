@@ -6,6 +6,8 @@
 //   PORT        port to listen on (default 8080)
 //   MAX         max players online at once (default 30)
 //   ADMIN_KEY   admin code - must match ADMIN_CODE in index.html (default 'clash-admin')
+//   MOD_KEY     moderator code for the kick / ban / rankedban / voidmatch / setelo commands. It is a server-only secret:
+//               never put it in index.html. Leave it unset and the moderator commands stay switched off.
 //
 // Cloud accounts + leaderboard storage:
 //   By default they are saved as accounts.json / leaderboard.json next to this file. That only lasts if your
@@ -21,6 +23,7 @@ const path = require('path');
 const PORT = +process.env.PORT || 8080;
 const MAX = +process.env.MAX || 30;
 const ADMIN_KEY = process.env.ADMIN_KEY || 'clash-admin';
+const MOD_KEY = process.env.MOD_KEY || '';
 const UP_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 const UP_TOK = process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const USE_UP = !!(UP_URL && UP_TOK && typeof fetch === 'function');
@@ -69,12 +72,33 @@ const saveLB = () => { if (LB_READY) saveLBq(() => lb); };
 /* ---------- cloud accounts: { lowercase name: { n, salt, hash, data, toks:[login tokens], created } } ---------- */
 let accounts = {}, ACC_READY = false;
 const saveAcc = () => { if (ACC_READY) saveAccq(() => accounts); };
+
+/* ---------- moderation: { bans: { lowercase name: { r reason, by, t } }, rbans: { lowercase name: { until (0 = permanent), by, t } } } ----------
+   Bans are by username. A ranked ban only stops ranked matches (queue + challenges); rooms and free-for-alls still work. */
+let modData = { bans: {}, rbans: {} };
+const saveModq = saver('moderation');
+const saveMod = () => { if (ACC_READY) saveModq(() => modData); };
+const nameKey = v => String(v || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 12).toLowerCase();
+/* 0 = not ranked-banned, Infinity = permanent, otherwise the milliseconds left (expired bans clean themselves up) */
+const rbanLeft = k => {
+  const b = modData.rbans[k];
+  if (!b) return 0;
+  if (b.until && b.until <= Date.now()) { delete modData.rbans[k]; saveMod(); return 0; }
+  return b.until ? b.until - Date.now() : Infinity;
+};
+const rbanned = p => rbanLeft(nameKey(p.n)) > 0;
+const rbanMsg = p => {
+  const l = rbanLeft(nameKey(p.n));
+  return l === Infinity ? 'You are banned from ranked matches' : 'You are banned from ranked matches for another ' + Math.ceil(l / 60000) + ' min';
+};
+
 /* load saved data; if storage can't be reached, keep retrying (and never save over it in the meantime) */
 async function loadStore() {
   try {
-    const [l, a] = await Promise.all([kvGet('leaderboard'), kvGet('accounts')]);
+    const [l, a, md] = await Promise.all([kvGet('leaderboard'), kvGet('accounts'), kvGet('moderation')]);
     if (l && typeof l === 'object') lb = Object.assign(l, lb);
     if (a && typeof a === 'object') accounts = a;
+    if (md && typeof md === 'object') modData = { bans: md.bans || {}, rbans: md.rbans || {} };
     LB_READY = ACC_READY = true;
     console.log('Storage: ' + (USE_UP ? 'Upstash Redis' : 'JSON files') + ' - ' + Object.keys(accounts).length + ' accounts');
   } catch (e) {
@@ -325,6 +349,8 @@ function handle1(c, s) {
     if (p) return;
     const n = String(m.name || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 12);
     if (!n) return send(c, { t: 'err', m: 'Bad username' });
+    const bn = modData.bans[n.toLowerCase()];
+    if (bn) return send(c, { t: 'err', m: 'You are banned from this server' + (bn.r ? ': ' + bn.r : '') });
     /* a name with a cloud account can only be used with a valid login token */
     const acc = accounts[n.toLowerCase()];
     if (acc && !(typeof m.tok === 'string' && (acc.toks || []).includes(m.tok)))
@@ -338,7 +364,7 @@ function handle1(c, s) {
 
     if (players.size >= MAX) return send(c, { t: 'err', m: 'Server full (max ' + MAX + ' players)' });
     const v = typeof m.v === 'string' ? m.v.replace(/[^A-Za-z0-9._-]/g, '').slice(0, 24) : '';
-    p = c.p = { n, c, v, match: null, chal: null, adm: false, room: null, cloud: acc ? n.toLowerCase() : null };
+    p = c.p = { n, c, v, match: null, chal: null, adm: false, mod: false, room: null, cloud: acc ? n.toLowerCase() : null };
     players.set(n.toLowerCase(), p);
     send(c, { t: 'welcome', online: names(), acc: acc ? acc.data : undefined });
     if (/^\d{8,12}-[0-9a-f]{6}$/.test(v) && v > newestVer) newestVer = v; // only real build codes (date-time + hash) count
@@ -356,6 +382,8 @@ function handle1(c, s) {
       if (!T || T === p) return send(c, { t: 'err', m: 'Player "' + m.to + '" is not online' });
       if (busy(T) || busy(p)) return send(c, { t: 'err', m: 'Player is busy' });
       if (!sameVer(p, T)) return send(c, { t: 'err', m: verMsg(p, T) });
+      if (rbanned(p)) return send(c, { t: 'err', m: rbanMsg(p) });
+      if (rbanned(T)) return send(c, { t: 'err', m: T.n + ' is banned from ranked matches' });
       p.chal = T;
       send(T.c, { t: 'chal', from: p.n });
       break;
@@ -366,6 +394,7 @@ function handle1(c, s) {
     case 'acc':
       if (!T || T.chal !== p || busy(T) || busy(p)) return send(c, { t: 'err', m: 'Challenge expired' });
       if (!sameVer(p, T)) return send(c, { t: 'err', m: verMsg(p, T) });
+      if (rbanned(p) || rbanned(T)) return send(c, { t: 'err', m: 'A player in this challenge is banned from ranked matches' });
       startMatch(T, p);
       break;
     case 'dec':
@@ -377,6 +406,7 @@ function handle1(c, s) {
     case 'q': {
       if (p.room) return send(c, { t: 'err', m: 'Leave your room first' });
       if (busy(p) || queue.includes(p)) return;
+      if (rbanned(p)) return send(c, { t: 'err', m: rbanMsg(p) });
       unqueue(p);
       const o = queue.find(q => q !== p && sameVer(q, p)); // only someone on the same game version
       if (o) startMatch(o, p);
@@ -513,6 +543,105 @@ function handle1(c, s) {
       send(c, { t: 'adm', m: 'Sent to ' + tg.n + '.' });
       break;
     }
+    /* ----- moderator commands: log in with {t:'mod', key}, then send {t:'cmd', name:'kick', args:['Player','reason']} ----- */
+    case 'mod': {
+      c.modN = (c.modN || 0) + 1;
+      if (c.modN > 8) return c.sock.destroy(); // too many guesses
+      const kb = Buffer.from(typeof m.key === 'string' ? m.key : ''), mb = Buffer.from(MOD_KEY);
+      p.mod = !!MOD_KEY && kb.length === mb.length && crypto.timingSafeEqual(kb, mb);
+      send(c, { t: 'adm', m: !MOD_KEY ? 'Moderator commands are off - set MOD_KEY on the server.' : p.mod ? 'Moderator ON on this server.' : 'Wrong moderator code.' });
+      break;
+    }
+    case 'cmd': {
+      if (!p.mod) return send(c, { t: 'adm', m: 'Log in as moderator first.' });
+      const name = String(m.name || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 16);
+      console.log('mod:', p.n, name, JSON.stringify(m.args || '').slice(0, 120));
+      send(c, { t: 'adm', m: runCmd(p, name, m.args) });
+      break;
+    }
+  }
+}
+
+/* ---------- moderator commands ---------- */
+function runCmd(me, name, raw) {
+  const a = (Array.isArray(raw) ? raw : String(raw || '').split(/\s+/)).map(v => String(v).slice(0, 80)).filter(Boolean).slice(0, 20);
+  const k = nameKey(a[0]), tg = k ? players.get(k) : null, rest = a.slice(1).join(' ').slice(0, 80);
+  const kick = (q, why) => { send(q.c, { t: 'err', m: why }); drop(q.c); setTimeout(() => { try { q.c.sock.destroy(); } catch (e) {} }, 300); };
+  const lbRows = () => bcast({ t: 'lb', rows: top() });
+  switch (name) {
+    case 'who':
+      return players.size + ' online: ' + [...players.values()].map(q => q.n + ' [' + verOf(q) + (busy(q) ? (q.match.ranked ? ', ranked match' : ', match') : q.room ? ', room ' + q.room.code : '') + ']').join(', ');
+    case 'kick':
+      if (!tg) return 'Player is not online.';
+      if (tg === me) return "That's you.";
+      kick(tg, 'You were kicked' + (rest ? ': ' + rest : ''));
+      return 'Kicked ' + tg.n + '.';
+    case 'ban':
+      if (!k) return 'Usage: ban [player] [reason]';
+      if (tg === me) return "That's you.";
+      modData.bans[k] = { r: rest, by: me.n, t: Date.now() };
+      saveMod();
+      if (tg) kick(tg, 'You were banned' + (rest ? ': ' + rest : ''));
+      return 'Banned ' + k + ' (bans are by username).';
+    case 'unban':
+      if (!modData.bans[k]) return k + ' is not banned.';
+      delete modData.bans[k];
+      saveMod();
+      return 'Unbanned ' + k + '.';
+    case 'bans':
+      return 'Banned: ' + (Object.keys(modData.bans).join(', ') || 'nobody') + ' | Ranked-banned: ' + (Object.keys(modData.rbans).filter(x => rbanLeft(x)).join(', ') || 'nobody');
+    case 'rankedban': {
+      if (!k) return 'Usage: rankedban [player] [30m | 2h | 7d | perm]';
+      const d = (a[1] || 'perm').toLowerCase();
+      let until = 0;
+      if (d !== 'perm') {
+        const mm = /^(\d{1,5})([mhd]?)$/.exec(d);
+        if (!mm) return 'Duration must look like 30m, 2h, 7d or perm.';
+        until = Date.now() + +mm[1] * { m: 6e4, h: 36e5, d: 864e5, '': 6e4 }[mm[2]];
+      }
+      modData.rbans[k] = { until, by: me.n, t: Date.now() };
+      saveMod();
+      if (tg) {
+        unqueue(tg);
+        send(tg.c, { t: 'notice', m: 'You are banned from ranked matches' + (until ? ' for ' + d : '') + '. Casual play still works.' });
+      }
+      return k + ' is banned from ranked ' + (until ? 'for ' + d : 'permanently') + '.';
+    }
+    case 'rankedunban':
+      if (!modData.rbans[k]) return k + ' is not ranked-banned.';
+      delete modData.rbans[k];
+      saveMod();
+      return k + ' can play ranked again.';
+    case 'voidmatch': {
+      const mt = tg && tg.match;
+      if (!mt || mt.done || !mt.ranked) return 'That player is not in a ranked match.';
+      mt.ranked = false; // result() skips ELO for unranked matches, so neither player gains or loses points
+      for (const q of mt.p) send(q.c, { t: 'notice', m: 'A moderator voided this match - no rank points change.' });
+      return 'Voided the ranked match of ' + tg.n + '.';
+    }
+    case 'setelo': {
+      const v = parseInt(a[1], 10);
+      if (!k || !isFinite(v)) return 'Usage: setelo [player] [points]';
+      const e = lb[k] = lb[k] || { n: tg ? tg.n : accounts[k] ? accounts[k].n : a[0].replace(/[^A-Za-z0-9_]/g, '').slice(0, 12), elo: 1000, w: 0, l: 0 };
+      e.elo = Math.max(0, Math.min(9999, v));
+      saveLB();
+      lbRows();
+      return e.n + ' is now at ' + e.elo + ' ELO.';
+    }
+    case 'lbremove':
+      if (!lb[k]) return k + ' is not on the leaderboard.';
+      delete lb[k];
+      saveLB();
+      lbRows();
+      return 'Removed ' + k + ' from the leaderboard.';
+    case 'announce': {
+      const t = a.join(' ').slice(0, 160);
+      if (!t) return 'Usage: announce [message]';
+      bcast({ t: 'notice', m: t });
+      return 'Sent to ' + players.size + ' players.';
+    }
+    default:
+      return 'Server commands: who, kick, ban, unban, bans, rankedban, rankedunban, voidmatch, setelo, lbremove, announce';
   }
 }
 
