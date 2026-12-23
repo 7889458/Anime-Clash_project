@@ -44,7 +44,7 @@ const K={};let PR={};
 addEventListener('keydown',e=>{if(e.code=='Backquote'){e.preventDefault();conToggle();return}if(e.target.tagName=='INPUT')return;K[e.code]=1;if(!e.repeat)PR[e.code]=1;if(e.code.startsWith('Arrow')||e.code=='Space'||e.code=='Slash')e.preventDefault()});
 addEventListener('keyup',e=>K[e.code]=0);
 /* g = dash (tap) */
-const GAME_VER='202612131237-76bde0';
+const GAME_VER='202612210900-8dc9c5';
 const CT=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:'KeyJ',s:'KeyK',n:'KeyL',h:'KeyH',g:'Space'},{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'KeyN',s:'KeyM',n:'Comma',h:'Period',g:'Slash'}];
 /* id: used by admin commands. k: account flag that owns a locked (quest) fighter - add k to any new fighter to make it locked */
 const CH=[{id:'yuji',n:'YUJI ITADORI',col:'#ff86a8',mv:['J  DIVERGENT FIST','K  BLACK FLASH','L  BLACK FLASH BARRAGE'],ut:['BLACK FLASH','BARRAGE']},
@@ -559,7 +559,7 @@ function jjUpd(f,o,c){const ch=f.ch;c=jjCombat(f,o,c);
  return c}
 /* time stop (Jotaro's ultimate): everyone except the time-stopper is frozen - DIO can still move for the first second */
 const jjFrozen=f=>G.tst>0&&f.i!==G.tso&&!(f.ch==16&&G.tsd-G.tst<60);
-function jjStep(){triStep();if(G.tl&&!G.ko&&!(G.intro>0)&&--G.tm<=0)jjTimeUp();if(G.tst>0){G.tst--;if(G.tst==0){txt('...AND TIME RESUMES',W/2,60,'#fff',10);fl={a:.6,c:'#fff',k:.1};sh=Math.max(sh,4)}}}
+function jjStep(){cheatStep();triStep();if(G.tl&&!G.ko&&!(G.intro>0)&&--G.tm<=0)jjTimeUp();if(G.tst>0){G.tst--;if(G.tst==0){txt('...AND TIME RESUMES',W/2,60,'#fff',10);fl={a:.6,c:'#fff',k:.1};sh=Math.max(sh,4)}}}
 /* Diavolo's Epitaph: once every 10 s he sees the hit coming and skips behind the attacker */
 function jjDodge(o,f){if(jjParry(o,f))return true;if(ootBlock(o,f)||michBlock(o,f))return true;if(o===f||o.ch!=22||o.fm!=1||o.epc>0||o.st=='ult'||o.st=='cut'||G.tst>0||F.some(q=>q.st=='ult'&&q.lk))return false;
  o.epc=720;const x0=o.x;o.x=Math.max(8,Math.min(W-8,f.x-f.f*22));o.y=f.y;o.f=f.x>o.x?1:-1;o.vx=o.vy=0;o.stun=0;o.st='idle';o.mv=null;o.inv=12;
@@ -2563,7 +2563,7 @@ function drawCandle(X,Y,a){const up=Math.min(1,a/12),h=(12*up)|0,X0=X|0,Y0=Y|0;x
 function hanuHUD(X,Y,n){x.fillStyle='#150c1f';x.fillRect(X-1,Y-3,38,4);x.fillStyle='#f0c040';x.fillRect(X,Y-2,36,2);x.fillRect(X+17,Y-6,2,4);
  for(let i=0;i<9;i++){const sh2=i==4,px=X+1+i*4,hh=sh2?9:6,ci=i<4?i:i-1,lit=sh2||ci<n;x.fillStyle=sh2?'#f0c040':lit?'#fff':'#8a8aa0';x.fillRect(px,Y-2-hh,2,hh);
   if(lit){x.fillStyle=(((fr>>2)+i)&1)?'#ffd23f':'#ff9a3d';x.fillRect(px,Y-5-hh,2,3)}}}
-function startGame(){if(sfx)sfx.stop();const nF=net.on?(net.np||2):FFA&&mode!='train'?3:2,n3=nF>2;F=[mk(0,sel[0],0),mk(1,sel[1],mode=='cpu')];for(let i=2;i<nF;i++)F.push(mk(i,sel[i]==null?i:sel[i],!net.on));F.forEach((f,i)=>{const k=skn[i]||'';f.sk=skinOk(k,f.ch)&&!(f.cpu&&!net.on)?k:''});F[1].dummy=mode=='train';PL=[{a:-60,b:W+60,y:160},...LAY[stage].map(q=>({...q,m:q.m&&{...q.m}}))];updPL();initAmb();G={ko:null,intro:80,ffa:n3?1:0,gm:(net.on?net.gm:mode!='train'?GMODE:'')||'',cds:[],ct:0,cn:0};if(net.on&&net.rs){G.rw=Math.max(1,Math.min(3,net.rs.rw|0||2));G.tm=G.tl=(net.rs.tm|0)*60}E.length=0;cut=null;scene='fight'}
+function startGame(){CHEAT=[{},{},{},{}];if(sfx)sfx.stop();const nF=net.on?(net.np||2):FFA&&mode!='train'?3:2,n3=nF>2;F=[mk(0,sel[0],0),mk(1,sel[1],mode=='cpu')];for(let i=2;i<nF;i++)F.push(mk(i,sel[i]==null?i:sel[i],!net.on));F.forEach((f,i)=>{const k=skn[i]||'';f.sk=skinOk(k,f.ch)&&!(f.cpu&&!net.on)?k:''});F[1].dummy=mode=='train';PL=[{a:-60,b:W+60,y:160},...LAY[stage].map(q=>({...q,m:q.m&&{...q.m}}))];updPL();initAmb();G={ko:null,intro:80,ffa:n3?1:0,gm:(net.on?net.gm:mode!='train'?GMODE:'')||'',cds:[],ct:0,cn:0};if(net.on&&net.rs){G.rw=Math.max(1,Math.min(3,net.rs.rw|0||2));G.tm=G.tl=(net.rs.tm|0)*60}E.length=0;cut=null;scene='fight'}
 function dmg(o,f,dm,kb,op={}){if(o.inv>0||o.out||G.ko&&G.ko.f==o)return;if(jjDodge(o,f))return;dm=jjDm(o,f,dm);if(f.ch==27&&dm>0)dm=1;const e0=E.length;o.dsh=0;
 kb*=kt(o).kbm;
 if(o.dg>0){txt('DODGE!',o.x,o.y-42,'#fff',8);ring(o.x,o.y-16,18,'#fff',8);for(let k=e0;k<E.length;k++)E[k].o=2;return}
@@ -2669,11 +2669,11 @@ else if(ch==1){arc(f,X,Y,-2.4+rnd(0,.6),1,28,['#ff7b1c','#ffe08a'],5,10);burst(X
 else if(ch==2){burst(X,Y,12,['#5fe38a','#fff'],3.5,10);ring(X,Y,18,'#5fe38a',9);bolt(X,Y,GR)}
 else if(ch==4){burst(X,Y,8,['#ffe36b','#fff'],3,9);ring(X,Y,14,'#ffe36b',7)}
 else{burst(X,Y,10,['#3fa9ff','#fff'],3,12);ring(X,Y,20,'#3fa9ff',10)}
-dmg(o,f,[5,4,5,6,2][ch],0,{hs:2,sh:3});o.vx=o.vy=0}
+dmg(o,f,[5,4,3,6,2][ch],0,{hs:2,sh:3});o.vx=o.vy=0}
 if(ch==4&&t>=6&&t<u.fin-8)for(let k=0;k<2;k++)E.push({k:'f',x0:f.x+f.f*5,y0:f.y-18+rnd(-8,8),x1:X-f.f*rnd(-4,8),y1:Y+rnd(-12,12),l:4,m:4});
 if(ch==4&&t==u.fin-6)E.push({k:'f',x0:f.x+f.f*5,y0:Y,x1:X,y1:Y,l:12,m:12,big:1});
 if(t==u.fin-8){fl={a:.6,c:CH[ch].col,k:.06};if(ch<3){f.f=1;f.x=o.hx-20;f.y=o.hy}sh=4}
-if(t==u.fin){if(ch<3){f.f=1;f.x=o.hx-20}G.rs=null;const op=[{bf:1},{fire:1},{ds:1},{rs:1},{gg:1}][ch];op.hs=16;op.sh=12;dmg(o,f,[22,24,26,25,22][ch],10,op)}
+if(t==u.fin){if(ch<3){f.f=1;f.x=o.hx-20}G.rs=null;const op=[{bf:1},{fire:1},{ds:1},{rs:1},{gg:1}][ch];op.hs=16;op.sh=12;dmg(o,f,[22,24,18,25,22][ch],10,op)}
 if(ch==3&&t>=34){const sd=o.hx>192?-1:1;if(t==34){f.x=Math.max(30,Math.min(354,o.hx+sd*90));f.y=o.hy;f.f=-sd;ring(f.x,f.y-16,26,'#3fa9ff',14);burst(f.x,f.y-16,16,['#3fa9ff','#fff'],3,14);txt('RASENSHURIKEN!',f.x,f.y-52,'#6fd0ff',11)}
 const hx=f.x+f.f*12,hy=f.y-36,th=u.fin-14;
 if(t<th){G.rs={x:hx,y:hy,r:4+(t-34)*8/(th-34),rot:t*.5};if(t%2==0)burst(hx,hy,2,['#aee4ff','#fff'],2,10)}
@@ -3169,6 +3169,12 @@ for(const q of[un,pw])q.addEventListener('keydown',ev=>{if(ev.key=='Enter')docum
    entry's v yet will get the screen once; everyone can reopen it with U on the main menu. Item tags: NEW, FIX, CHANGE.
    ===================================================================================================================== */
 const UPDATES=[
+ {v:'1.4',date:'21 DEC 2026',title:'ADMIN COMMANDS + DEKU NERF',c:'#6fd0ff',items:[
+  ['NEW','Admin console (press ` ): combat commands - setmeter, infmeter, awaken, unawaken, nocd, sethealth, infhealth, stun, resetstate, god, heal, kill, state.'],
+  ['NEW','Match commands - setstage, forceround, settimer, rematch, setchar, spawndummy. Debug tools - hitboxes, framedata, slowmo, inputdisplay, ping.'],
+  ['NEW','Server moderation - mod, kick, ban, unban, rankedban, rankedunban, voidmatch, setelo, lbremove, announce, who. Needs MOD_KEY on the server.'],
+  ['CHANGE','DEKU: Detroit Smash (his ultimate) now deals 40 total damage against an average fighter, down from about 60.'],
+  ['CHANGE','New game version: online play only matches you with players on this same version.']]},
  {v:'1.3',date:'16 DEC 2026',title:'PREFERRED RULESETS',c:'#7dffa8',items:[
   ['NEW','MY RULESET (MULTIPLAYER > MY RULESET): choose a preferred stage and the fighters you want banned, then turn it ON or OFF.'],
   ['NEW','Both players have one on? The bans are combined, and the stage is a 50/50 coin flip between your two preferred stages (same stage = that stage).'],
@@ -3290,7 +3296,7 @@ function recStat(w){const a=user&&accts[user];if(a){w?a.vw++:a.vl++;LS.set('ac_a
 function beginMatch(m){hidePP();net.gm='';net.rk=m.ranked!==false&&(m.np||2)==2;net.rs=m.rs||null;if(net.rs)net.gm=net.rs.gm=='candle'||net.rs.gm=='triforce'?net.rs.gm:'';net.np=m.np||2;net.gone={};net.ocs={};net.slot=m.slot;net.opp=m.opp;net.mid=m.id;net.R=null;net.ortt=net.rtt;net.ojit=net.jit;net.os=0;net.stl=0;net.sf=0;net.fl=0;net.fc=0;net.names=m.names||(m.slot==0?[accts[user].n,m.opp]:[m.opp,accts[user].n]);net.buf=[[],[]];net.oc=null;net.locked=0;net.pick=true;net.q=false;net.over=false;mode='pvp';sel=[0,1,2,3];show('menu');if(net.np==2)rtcStart();else rtc3Start()}
 function nmsg(m){switch(m.t){
 case 'welcome':net.st='online';if(m.acc&&user&&accts[user]){const a0=accts[user],mg2=accMerge(a0,m.acc);mg2.n=a0.n;mg2.pw=a0.pw;accts[user]=mg2;LS.set('ac_accts',accts)}cloudSave(1);stat('Connected as '+accts[user].n);setOl(m.online);nsend({t:'lb'});if(accts[user].adk)nsend({t:'admin',key:accts[user].adk});break;
-case 'adm':say('[server] '+m.m);break;
+case 'adm':say('[server] '+m.m);break;case 'notice':toast={m:String(m.m||'').toUpperCase().slice(0,120),t:420};say('[server] '+m.m);break;
 case 'gift':gift(m);break;
 case 'online':setOl(m.list);break;
 case 'err':stat(m.m);if(net.st!='online'&&net.ws)net.ws.close();if(scene=='wait'&&!net.mid&&!net.over)show('online');break;
@@ -3639,6 +3645,76 @@ const tk=p?p.toLowerCase():user,tgt=accts[tk];
 if(tgt){const got=setOwn(tgt,ids,take);say(got.length?(take?'Removed ':'Gave ')+got.join(', ')+(take?' from ':' to ')+tgt.n+(tk==user?' (you)':'')+'.':'Nothing changed - '+tgt.n+(take?' did not have it.':' already has it.'));return}
 if(net.st!='online')return say('No account "'+p+'" on this device, and not connected to a server.');
 nsend({t:'give',to:p,c:ids,take});say('Sending to '+p+' via the server...')}
+/* ---------- EXTRA ADMIN COMMANDS (offline fights only, admin on) + server moderation passthrough ----------
+   Combat/match/debug commands change the fight directly, so they only work in offline modes (training / CPU / local).
+   Online matches are simulated on both computers at once - editing one side would desync the fight. */
+let CHEAT=[{},{},{},{}],SLOW=1,FDATA=false,IDISP=null;const IDH=[[],[],[],[]],CDK=['dcd','rc','rcd','epc','bsc','prc','wjc','swc','nyc','nlc','mvc','dpc'];
+function cheatStep(){if(net.on||scene!='fight')return;for(const f of F){const c=CHEAT[f.i];if(!c||f.out)continue;
+ if(c.infh&&!G.ko&&f.hp>0){f.hp=f.hm;f.tr=f.hm}
+ if(c.infm){f.mp=kt(f).mx;if(awOf(f)&&!(f.awk>0))f.aw=100}
+ if(c.nocd)for(const k of CDK)if(f[k]>0)f[k]=0}}
+function cGate(){const me=user&&accts[user];if(!me||!me.adm){say('Admins only. Use: admin <code>');return false}
+ if(net.on){say('Not available in online matches (it would desync the fight). Use training or CPU mode.');return false}
+ if(scene!='fight'||!F.length){say('Start a fight first (training mode is best).');return false}return true}
+/* player argument: (nothing)/me/p1/1 = you, opp/cpu/dummy/p2/2 = the other fighter, 3 / 4, all, or a name */
+function cPl(a){const s=String(a==null?'':a).toLowerCase();
+ if(!s||s=='me'||s=='p1'||s=='1')return[F[0]];if(s=='all')return F.slice();
+ if(s=='opp'||s=='cpu'||s=='dummy'||s=='p2'||s=='2')return F[1]?[F[1]]:null;
+ if(/^p?[34]$/.test(s)&&F[+s.slice(-1)-1])return[F[+s.slice(-1)-1]];
+ if(user&&String(user).toLowerCase()==s)return[F[0]];
+ say('No such player "'+a+'". Use: me, opp, 3, 4, all.');return null}
+const cEach=(p,fn)=>{if(!cGate())return;const fs=cPl(p);if(!fs)return;fs.forEach(f=>fn(f));return fs};
+const cNm=f=>CH[f.ch].n;
+function cTog(p,key,label){cEach(p,f=>{const c=CHEAT[f.i]=CHEAT[f.i]||{};c[key]=!c[key];say(label+' '+(c[key]?'ON':'OFF')+' for '+cNm(f)+' (P'+(f.i+1)+').')})}
+function cAwaken(f){const A=awOf(f);if(!A)return false;f.aw=0;f.awk=AWT;f.st='idle';f.mv=null;f.ph=1;f.inv=Math.max(f.inv||0,20);
+ hs=Math.max(hs,14);fl={a:.6,c:CH[f.ch].col,k:.06};sh=Math.max(sh,7);txt(A.n+'!',Math.max(80,Math.min(W-80,f.x)),f.y-56,CH[f.ch].col,11);txt('AWAKENED',Math.max(60,Math.min(W-60,f.x)),f.y-42,'#fff',7);
+ for(let k=1;k<4;k++)ring(f.x,f.y-18,12+k*14,k%2?CH[f.ch].col:'#fff',12+k*3);burst(f.x,f.y-18,36,[CH[f.ch].col,'#fff','#ffe36b'],4,22,-.04);return true}
+function cMode(a){return /^(super|awakening|both)$/.test(String(a).toLowerCase())?String(a).toLowerCase():'both'}
+const MODC=['kick','ban','unban','bans','rankedban','rankedunban','voidmatch','setelo','lbremove','announce','who'];
+function modCmd(n,a){if(net.st!='online')return say('Connect to a server first (ONLINE menu).');nsend({t:'cmd',name:n,args:a})}
+const oldHelp=ACMD.help;
+Object.assign(ACMD,{
+help:(t)=>{oldHelp();say('\n=== COMBAT (admin, offline fights) ===\nsetmeter [p] [0-100] [super|awakening]   set the super / awakening meter %\ninfmeter [p]   infinite meter (toggle)    nocd [p]   no dash / ability cooldowns (toggle)\nawaken [p] / unawaken [p]   force the awakening state on / off\nsethealth [p] [hp]   exact HP    infhealth [p]   instant regen (toggle)\nstun [p] [seconds]   hit-stun / guard-break    resetstate [p]   clear stuck states\ngod [p]   infhealth + infmeter + nocd    heal [p]    kill [p]    state [p]\n=== MATCH ===\nsetstage [name|1-4]   forceround [winner]   settimer [seconds|inf]   rematch\nsetchar [p] [fighter]   swap fighter mid-match    spawndummy [fighter]   replace the foe with a dummy\n=== DEBUG ===\nhitboxes   framedata   slowmo [0.1-4]   inputdisplay [p|off]   ping\n=== MODERATION (online, server needs MOD_KEY) ===\nmod <code>   log in as moderator on the server\nkick [player] [reason]   ban [player] [reason]   unban [player]   bans\nrankedban [player] [30m|2h|7d|perm]   rankedunban [player]   voidmatch [player in the match]\nsetelo [player] [points]   lbremove [player]   announce [text]   who\n[p] = me (default), opp, 3, 4, all or your name')},
+setmeter:(p,a,m)=>{const v=+a;if(!(v>=0))return say('Usage: setmeter [player] [0-100] [super|awakening]');m=cMode(m);const n=Math.min(100,v);
+ const r=cEach(p,f=>{if(m!='awakening')f.mp=kt(f).mx*n/100;if(m!='super'&&awOf(f))f.aw=n});if(r)say('Meter set to '+n+'%.')},
+infmeter:(p)=>cTog(p,'infm','Infinite meter'),infhealth:(p)=>cTog(p,'infh','Infinite health'),nocd:(p)=>cTog(p,'nocd','No cooldowns'),
+god:(p)=>cEach(p,f=>{const c=CHEAT[f.i]=CHEAT[f.i]||{},on=!(c.infh&&c.infm&&c.nocd);c.infh=c.infm=c.nocd=on;say('God mode '+(on?'ON':'OFF')+' for '+cNm(f)+'.')}),
+awaken:(p)=>cEach(p,f=>say(cAwaken(f)?cNm(f)+' awakened.':cNm(f)+' has no awakening.')),
+unawaken:(p)=>cEach(p,f=>{f.awk=0;f.aw=0;say(cNm(f)+' is back to base form.')}),
+sethealth:(p,a)=>{const v=Math.round(+a);if(!(v>0))return say('Usage: sethealth [player] [hp]');cEach(p,f=>{const n=Math.min(9999,v);if(n>f.hm)f.hm=n;f.hp=f.tr=n;say(cNm(f)+' HP = '+n+'.')})},
+heal:(p)=>cEach(p,f=>{f.hp=f.tr=f.hm;say(cNm(f)+' fully healed.')}),
+kill:(p)=>cEach(p,f=>{if(G.ko||f.out)return;f.hp=0;elim(f,foe(f)||f)}),
+stun:(p,a)=>{const s=a==null?2:+a;if(!(s>=0&&s<=30))return say('Usage: stun [player] [seconds 0-30]');cEach(p,f=>{f.stun=Math.round(s*60);f.st='hurt';f.mv=null;f.vx=0;say(cNm(f)+' stunned for '+s+'s.')})},
+resetstate:(p)=>cEach(p,f=>{f.st='idle';f.mv=null;f.stun=0;f.frz=0;f.vx=f.vy=0;f.zz=0;f.pl=0;f.dsh=0;f.dv=null;f.lk=0;f.sp=0;f.t=0;f.inv=Math.max(f.inv||0,10);say(cNm(f)+' state cleared.')}),
+state:(p)=>cEach(p,f=>say('P'+(f.i+1)+' '+cNm(f)+'  hp '+Math.round(f.hp)+'/'+f.hm+'  meter '+Math.round(f.mp)+'  awakening '+Math.round(f.aw||0)+(f.awk>0?' (ON '+f.awk+'f)':'')+'  state '+f.st+(f.mv?'/'+f.mv:'')+'  stun '+(f.stun|0)+'  x '+Math.round(f.x)+' y '+Math.round(f.y)+(CHEAT[f.i]?'  cheats '+Object.keys(CHEAT[f.i]).filter(k=>CHEAT[f.i][k]).join(','):''))),
+setstage:(a)=>{if(!cGate())return;let i=-1;const s=String(a||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(/^\d+$/.test(s))i=+s-1;else if(s)i=MAPS.findIndex(m=>m.n.toLowerCase().replace(/[^a-z0-9]/g,'').includes(s));
+ if(!(i>=0&&i<MAPS.length))return say('Usage: setstage [name|number]. Stages: '+MAPS.map((m,k)=>(k+1)+'='+m.n).join('  '));
+ stage=i;PL=[{a:-60,b:W+60,y:160},...LAY[stage].map(q=>({...q,m:q.m&&{...q.m}}))];updPL();initAmb();say('Stage: '+MAPS[i].n)},
+forceround:(p)=>{if(!cGate())return;const w=(cPl(p||'me')||[])[0];if(!w)return;if(G.ko)return say('The round is already over.');
+ for(const q of F)if(q!==w&&!q.out&&!G.ko){q.hp=0;elim(q,w)}say(cNm(w)+' wins the round.')},
+settimer:(a)=>{if(!cGate())return;if(/^(inf|off|0)$/i.test(String(a||''))){G.tl=G.tm=0;return say('Timer OFF (infinite).')}const s=+a;if(!(s>=1&&s<=3600))return say('Usage: settimer [seconds | inf]');G.tl=G.tm=Math.round(s*60);say('Timer set to '+s+'s (resets every round).')},
+rematch:()=>{if(!cGate())return;startGame();say('Rematch: round 1, everything reset.')},
+setchar:(p,c)=>{if(!cGate())return;const fs=cPl(p);if(!fs)return;const i=chFind(c);if(i<0||CH[i].gone)return say('Usage: setchar [player] [fighter]. Type chars for the list.');
+ for(const f of fs){const n=mk(f.i,i,f.cpu);n.x=f.x;n.y=f.y;n.f=f.f;n.dummy=f.dummy;n.sk='';F[f.i]=n;sel[f.i]=i;say('P'+(f.i+1)+' is now '+CH[i].n+'.')}},
+spawndummy:(c)=>{if(!cGate())return;const i=c?chFind(c):F[1]?F[1].ch:0;if(i<0||CH[i].gone)return say('Usage: spawndummy [fighter]');const o=F[1]||F[0],n=mk(1,i,false);n.x=o.x;n.y=o.y;n.f=o.f;n.dummy=true;n.sk='';F[1]=n;sel[1]=i;say('Training dummy: '+CH[i].n+' (stands still, takes hits).')},
+hitboxes:(v)=>ACMD.hitbox(v||(HBOX?'off':'on')),
+framedata:()=>{FDATA=!FDATA;say('Frame data overlay '+(FDATA?'ON (S = startup, A = active, R = recovery, adv = frame advantage on hit).':'OFF.'))},
+slowmo:(a)=>{if(!cGate())return;const v=+a;if(!(v>=.1&&v<=4))return say('Usage: slowmo [0.1-4]  (1 = normal speed, 0.25 = quarter speed)');SLOW=v;say('Game speed x'+v+'.')},
+inputdisplay:(p)=>{if(!cGate())return;if(String(p||'').toLowerCase()=='off'){IDISP=null;return say('Input display OFF.')}const fs=cPl(p||'all');if(!fs)return;IDISP=new Set(fs.map(f=>f.i));IDH.forEach(a=>a.length=0);say('Input display ON for '+fs.map(f=>'P'+(f.i+1)).join(', ')+'.')},
+ping:()=>{if(net.st!='online')return say('Not connected to a server.');say('Server ping: '+Math.round(net.rtt||0)+' ms'+(net.on?'   |   opponent link: '+(net.prtt?'direct, '+Math.round(net.prtt)+' ms':'via server'):''))},
+mod:(k)=>{if(net.st!='online')return say('Connect to a server first (ONLINE menu).');if(!k)return say('Usage: mod <moderator code>  (the MOD_KEY set on the server)');nsend({t:'mod',key:k})},
+spectate:()=>say('Spectating is not built yet: it needs a spectator relay on the server and a spectator view in the game.')});
+for(const k of MODC)ACMD[k]=(...a)=>modCmd(k,a);
+/* inputs: keep a short scrolling history per fighter (offline only) */
+{const jc=jjCombat;jjCombat=function(f,o,c){if(IDISP&&IDISP.has(f.i)&&!net.on&&!SIM&&scene=='fight'&&!G.ko){const k=(c.u?'^':'')+(c.d?'v':'')+(c.l?'<':'')+(c.r?'>':'')+(c.a?' J':'')+(c.s?' K':'')+(c.n?' L':'')+(c.h?' H':'')+(c.g?' DASH':''),h=IDH[f.i];if(h.length&&h[0].k===k)h[0].n++;else{h.unshift({k,n:1});if(h.length>12)h.pop()}}return jc(f,o,c)}}
+function drawFD(){const row=(f,X,al)=>{const ch=CH[f.ch],m=MV[f.ch],bw=92,bx=al=='left'?X-2:X-bw+2;let Y=72;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(bx,Y-6,bw,35);T(ch.n,X,Y,5.2,ch.col,al);Y+=8;
+ for(const[nm,mv]of[['J',m.a],['K',m.s]]){const st=mv.h[0],ac=mv.h[1]-mv.h[0]+1,rc=mv.d-mv.h[1],stun=Math.round(10+mv.kb*3),adv=stun-(mv.d-mv.h[0]);
+  T(nm+' S'+st+' A'+ac+' R'+rc+' ADV '+(adv>=0?'+':'')+adv,X,Y,4.4,'#fff',al);Y+=7.5}
+ const u=uOf(f);T('L COST '+UC(f)+' '+u.hits.length+' HITS '+u.end+'F',X,Y,4.4,'#ffe36b',al)};
+ F.forEach((f,i)=>{if(!f.out&&i<2)row(f,i?W-4:4,i?'right':'left')});T('FRAME DATA  S STARTUP  A ACTIVE  R RECOVERY  ADV ON HIT',W/2,H-6,4.2,'#9fd0ff')}
+function drawID(){for(const i of IDISP){const h=IDH[i];if(!h||!F[i])continue;const al=i%2?'right':'left',X=i%2?W-4:4;T('P'+(i+1)+' INPUTS',X,H-100,4.6,'#9fd0ff',al);
+ h.slice(0,9).forEach((e,j)=>T((e.k||'-')+'  x'+e.n,X,H-91+j*7,4.8,j?'#cfcfe0':'#ffe36b',al))}}
+{const d0=draw;draw=function(){d0();if(scene=='fight'){if(FDATA&&F.length)drawFD();if(IDISP)drawID();if(SLOW!=1&&!net.on)T('SLOWMO x'+SLOW,W/2,H-14,5,'#ff9a4a')}}}
 acmd.addEventListener('keydown',ev=>{if(ev.key=='Escape'){ev.preventDefault();conToggle(false);return}
 if(ev.key=='ArrowUp'||ev.key=='ArrowDown'){ev.preventDefault();ahi=Math.max(0,Math.min(ahist.length,ahi+(ev.key=='ArrowUp'?-1:1)));acmd.value=ahist[ahi]||'';return}
 if(ev.key!='Enter')return;const line=acmd.value.trim().replace(/^\//,'');acmd.value='';if(!line)return;ahist.push(line);ahi=ahist.length;say('> '+line);
@@ -3659,7 +3735,7 @@ var sfx={au:{},cur:null,key:null,play(id,key,off){try{if(this.key===key&&this.cu
  stop(){try{if(this.cur&&!this.cur.paused)this.cur.pause();this.key=null}catch(e){}}};
 let ERR=null;
 function loop(ts){requestAnimationFrame(loop);try{loopBody(ts)}catch(e){SIM=0;ERR=e;console.error(e);try{draw()}catch(e2){}}}
-function loopBody(ts){let dt=Math.min(ts-last,100);if(dt>14.5&&dt<19)dt=16.67;const olf=net.on&&scene=='fight';acc=Math.min(acc+dt,olf?67:50);last=ts;if(olf&&performance.now()>=net.hold)acc+=nsync()*16.67;if(net.on&&scene=='fight'&&(PR.Escape||(G.ko&&!G.ko.rnd&&G.ko.t>140&&PR.Enter)))netExit();
+function loopBody(ts){let dt=Math.min(ts-last,100);if(dt>14.5&&dt<19)dt=16.67;const olf=net.on&&scene=='fight';acc=Math.min(acc+dt*(net.on?1:SLOW),olf?67:50);last=ts;if(olf&&performance.now()>=net.hold)acc+=nsync()*16.67;if(net.on&&scene=='fight'&&(PR.Escape||(G.ko&&!G.ko.rnd&&G.ko.t>140&&PR.Enter)))netExit();
 while(acc>=16.67){if(net.on&&scene=='fight'){if(!netTick())break}else step();acc-=16.67}draw()}
 requestAnimationFrame(loop);
 </script></body></html>
