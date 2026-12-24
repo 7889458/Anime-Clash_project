@@ -2092,11 +2092,16 @@ function michSpr(f){if(f.ch==39)return amSpr(f);if(f.ch>=40)return ywSpr(f);if(f
   x.save();x.translate(0,-22+Math.round(Math.sin(fr*.08)*2));x.scale(1.1,1.1);miAura(f,P)}
  if(ch==35)miHalo(f,P,0);
  for(OL=1;OL>=0;OL--)for(const[o1,o2]of OL?[[1,0],[-1,0],[0,1],[0,-1]]:[[0,0]]){x.save();x.translate(o1+P.lean,o2+P.bob);
-  if(ch==33)miFarm(f,P);else if(ch==34)miDark(f,P);else if(ch==35)miSemi(f,P);else miGod(f,P);x.restore()}OL=0;
+  if(ch==33)miFarm(f,P);else if(ch==34)miDark(f,P);else if(ch==35)miSemi(f,P);else miGod(f,P);if(!OL)miMk(ch);x.restore()}OL=0;
  if(ch==35)miHalo(f,P,1);
  if(ch==34&&!P.ult){/* Darkell wisps curling up from his feet */x.globalAlpha=.55;for(let i=0;i<4;i++){const k=((fr+i*11)%44)/44;x.fillStyle=i%2?'#9a3ad8':'#2a1040';x.fillRect(Math.round(-6+i*4+Math.sin(fr*.1+i)*2),Math.round(-k*16),2,2)}x.globalAlpha=1}
  if(g){/* light motes rising off the god */for(let i=0;i<6;i++){const k=((fr*.7+i*17)%50)/50;x.globalAlpha=(1-k)*.8;x.fillStyle=i%2?miRb((fr>>3)+i):'#fff';x.fillRect(Math.round(-10+i*4+Math.sin(fr*.07+i*2)*2),Math.round(-4-k*44),1,2)}x.globalAlpha=1;x.restore()}}
 
+/* MICHAEL'S MAKEUP: eyeshadow, an eyeliner wing, lipstick and blush on all four forms (cosmetic only) */
+function miMk(ch){const F=ch==33?[2,-29,3,-25,2,0,-27]:ch==34?[1,-30,2,-26,2,-1,-27]:ch==35?[2,-29,3,-26,2,0,-27]:[1,-30,1,-27,3,-2,-27],[ex,ey,mx,my,mw,cx,cy]=F;
+ x.globalAlpha=.85;R(cx,cy,2,1,'#ff8ab0');x.globalAlpha=1;
+ R(ex-1,ey-1,4,1,'#b050e0');R(ex+3,ey-1,1,1,'#1a0a28');R(ex+2,ey,1,1,'#1a0a28');
+ R(mx,my,mw,1,'#e0386a');if(ch!=33)R(mx,my,1,1,'#ff5a8a')}
 /* MICHAEL: tanned farm boy built like a war god - messy brown hair, red headband (tails flying), bare chest with a leather harness,
    a fur-and-iron pauldron, wrapped fists, patched farm trousers, boots */
 function miFarm(f,P){const S='#d8935a',S2='#b0703e',HR='#5a3418',HR2='#3a200c',BD='#c4283c',LE='#7a4a26',LE2='#4a2c16',PA='#4a5a7a',PA2='#3a4862',BO='#4a3020',WR='#e8dcc0',IR='#9aa0b0',GD='#c9a227',tw=(fr>>3)&1;
@@ -3342,6 +3347,8 @@ for(const q of[un,pw])q.addEventListener('keydown',ev=>{if(ev.key=='Enter')docum
    entry's v yet will get the screen once; everyone can reopen it with U on the main menu. Item tags: NEW, FIX, CHANGE.
    ===================================================================================================================== */
 const UPDATES=[
+ {v:'1.6',date:'24 DEC 2026',title:'GLAM MICHAEL',c:'#ff7ac8',items:[
+  ['CHANGE','All four Michaels now wear makeup - eyeshadow, an eyeliner wing, lipstick and blush - and their lore says Michael is gay and proud of it.']]},
  {v:'1.5',date:'23 DEC 2026',title:'NEW FIGHTERS, DUMMY MODES, SPECTATE',c:'#ff7aa8',items:[
   ['NEW','ASIAN MOM: slipper slap, K throws a slipper (a hit makes you DISAPPOINTED: +20% damage from her). Her ultimate WAIT TIL YOUR FATHER GETS HOME rains slippers, then ASIAN DAD walks in and cracks his back.'],
   ['NEW','SHOMER SAF, the Watcher of the Animerse - four fighters like the Michaels: YONATAN MANOR (his lantern marks foes SPOTTED), YONATAN MANOR THE CHADICK (heals, takes less damage), EYES OF HEAVEN YONATAN MANOR (dodges the first hit, sky strikes) and WATCHER GOD YONATAN MANOR (winged, regenerates, judgment hits).'],
@@ -3373,6 +3380,10 @@ const UPDATES=[
   ['NEW','HANUKKAH 2026: claim 2 free skins in the shop (TSUKUNA HAMACCABI + ANTIDEKU) and play CANDLE CATCH, first to 8 candles.'],
   ['NEW','Chests, album and daily shop, with coins for every win.']]}
 ];
+LORE[33]+=' He is gay, proud of it, and never goes into a fight without his makeup on.';
+LORE[34]+=' Gay, glamorous and fully made up - the corruption never touched his sense of style.';
+LORE[35]+=' Still gay, still wearing his makeup - even half a god keeps up the look.';
+LORE[36]+=' Openly gay and fully glammed up in his makeup - the Origin of all aura has never hidden who he is.';
 LORE[39]='A mother who has never once been wrong. Her slippers fly true from any distance, and when she says wait until your father gets home, the whole Animerse waits - because he always comes.';
 LORE[40]='SHOMER SAF, the Watcher of the Animerse. YONATAN MANOR walks the borders between worlds with a lantern, seeing everything and forgetting nothing. Whoever his light finds is SPOTTED.';
 LORE[41]='YONATAN MANOR THE CHADICK: the righteous form. The Watcher stops watching and starts protecting. Every blow he lands blesses him, and every blow he takes is softened by the light.';
