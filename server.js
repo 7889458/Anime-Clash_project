@@ -152,7 +152,7 @@ let queue3 = [];  // waiting for a 3-player free-for-all
 let mid = 0;
 const rooms = new Map(); // code -> { code, host, ps:[players], set:{gm,rw,tm,st,ban}, game }
 
-const names = () => [...players.values()].map(p => p.n);
+const names = () => [...players.values()].filter(p => !p.spec).map(p => p.n); // hidden spectators are not listed
 const top = () => Object.values(lb).sort((a, b) => b.elo - a.elo).slice(0, 10);
 
 // Fast WebSocket frame builder
@@ -250,6 +250,7 @@ function record(w, l) {
 function result(m, w) {
   if (m.done) return;
   m.done = true;
+  endSpecs(m);
   if (!m.ranked) return;
   record(m.p[w].n, m.p[1 - w].n);
   const rows = top();
@@ -273,6 +274,7 @@ function leave(p) {
     for (const q of os) send(q.c, { t: 'opp_left', s, who: p.n });
   }
   p.match = null;
+  endSpecs(m);
   roomMatchOver(m);
 }
 
@@ -543,6 +545,34 @@ function handle1(c, s) {
       send(c, { t: 'adm', m: 'Sent to ' + tg.n + '.' });
       break;
     }
+    /* ----- spectating (moderators only, 1v1 matches) ----- */
+    case 'spec': {
+      if (!p.mod) return send(c, { t: 'adm', m: 'Log in as moderator first (mod <code>).' });
+      const tg = players.get(nameKey(m.name));
+      if (busy(p)) return send(c, { t: 'adm', m: 'Finish your own match first.' });
+      if (!tg || tg === p || !busy(tg)) return send(c, { t: 'adm', m: 'That player is not in a match.' });
+      if (tg.match.np !== 2) return send(c, { t: 'adm', m: 'Spectating only works for 1v1 matches.' });
+      specLeaveSrv(p);
+      unqueue(p);
+      const mt = tg.match;
+      mt.specs = mt.specs || [];
+      mt.specs.push(p);
+      p.spec = mt;
+      send(c, { t: 'specok', who: tg.n });
+      send(mt.p[0].c, { t: 'specq', on: 1 });
+      bcast({ t: 'online', list: names() });
+      break;
+    }
+    case 'specoff':
+      specLeaveSrv(p);
+      break;
+    case 'specf': {
+      const mt = p.match;
+      if (!mt || !mt.specs || !mt.specs.length || p !== mt.p[0]) return;
+      const buf = encodeFrame(s);
+      for (const q of mt.specs) sendRaw(q.c, buf);
+      break;
+    }
     /* ----- moderator commands: log in with {t:'mod', key}, then send {t:'cmd', name:'kick', args:['Player','reason']} ----- */
     case 'mod': {
       c.modN = (c.modN || 0) + 1;
@@ -645,10 +675,28 @@ function runCmd(me, name, raw) {
   }
 }
 
+/* ---------- spectating (moderators): the match's first player streams light snapshots ({t:'specf'}) which are relayed to the spectators ---------- */
+function specLeaveSrv(p) {
+  const mt = p.spec;
+  if (!mt) return;
+  p.spec = null;
+  mt.specs = (mt.specs || []).filter(q => q !== p);
+  const a = mt.p[0];
+  if (!mt.specs.length && a && a.match === mt) send(a.c, { t: 'specq', on: 0 });
+  bcast({ t: 'online', list: names() });
+}
+function endSpecs(m) {
+  if (!m || !m.specs || !m.specs.length) return;
+  const l = m.specs;
+  m.specs = [];
+  for (const q of l) { q.spec = null; send(q.c, { t: 'specend' }); }
+  bcast({ t: 'online', list: names() });
+}
 function drop(c) {
   const p = c.p;
   if (!p) return;
   c.p = null;
+  specLeaveSrv(p);
   leave(p);
   roomLeave(p);
   players.delete(p.n.toLowerCase());
