@@ -32,7 +32,7 @@ canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 <div id="on" class="pn" style="display:none"><h2>ONLINE PLAY</h2><div class="row"><input id="sv" type="text" placeholder="ws://server-address:8080"><button id="bnc">CONNECT</button></div><div class="sm" id="ns">Not connected</div><div class="sm" id="ol"></div><div class="sm" id="rl_ol"></div>
 <div class="row"><input id="ou" type="text" placeholder="Opponent username" maxlength="12"><button id="bco">CHALLENGE</button></div><div class="row"><input id="rcode" type="text" placeholder="Room code" maxlength="4"><button id="brj">JOIN ROOM</button><button id="brc">CREATE ROOM</button></div><div><button id="bq">FIND RANKED MATCH</button><button id="bq3">FIND 3-PLAYER FFA</button><button id="blb">REFRESH LEADERBOARD</button><button id="brl">MY RULESET</button><button id="bbk">BACK</button></div><pre id="lbt"></pre></div>
 <div id="adm" class="pn" style="display:none"><h2>ADMIN CONSOLE</h2><pre id="alog"></pre><input id="acmd" type="text" placeholder="type help and press Enter  ·  ` or ESC closes" autocomplete="off" spellcheck="false"></div>
-<div id="roomp" class="pn" style="display:none"><h2 id="rmt">ROOM</h2><div id="rmp"></div><div class="row"><input id="rmi" type="text" placeholder="Invite a player by username" maxlength="12"><button id="brmi">INVITE</button></div><div class="rset"><label>MODE<select id="rs_gm"><option value="">NORMAL FIGHT</option><option value="candle">CANDLE CATCH</option><option value="triforce">TRIFORCE CLASH</option></select></label><label>ROUNDS<select id="rs_rw"><option value="1">FIRST TO 1</option><option value="2">FIRST TO 2</option><option value="3">FIRST TO 3</option></select></label><label>TIMER<select id="rs_tm"><option value="0">OFF</option><option value="60">60 SEC</option><option value="90">90 SEC</option><option value="120">120 SEC</option><option value="180">180 SEC</option></select></label><label>STAGE<select id="rs_st"><option value="-1">HOST PICKS</option><option value="-2">RANDOM</option></select></label></div><div class="sm">BANNED FIGHTERS (the host clicks to ban / unban)</div><div id="rs_ban"></div><div class="sm" id="rms"></div><div><button id="brms">START MATCH</button><button id="brml">LEAVE ROOM</button></div></div><div id="rlp" class="pn" style="display:none"><h2>PREFERRED RULESET</h2><div class="tabs"><button id="rl_t1" class="on">MY RULESET</button><button id="rl_t2">EXPLORE</button></div><div class="sm" id="rl_info"></div>
+<div id="roomp" class="pn" style="display:none"><h2 id="rmt">ROOM</h2><div id="rmp"></div><div class="row"><input id="rmi" type="text" placeholder="Invite a player by username" maxlength="12"><button id="brmi">INVITE</button></div><div class="rset"><label>MODE<select id="rs_gm"><option value="">NORMAL FIGHT</option><option value="candle">CANDLE CATCH</option><option value="triforce">TRIFORCE CLASH</option><option value="shomer">SHOMER SAF WATCH</option></select></label><label>ROUNDS<select id="rs_rw"><option value="1">FIRST TO 1</option><option value="2">FIRST TO 2</option><option value="3">FIRST TO 3</option></select></label><label>TIMER<select id="rs_tm"><option value="0">OFF</option><option value="60">60 SEC</option><option value="90">90 SEC</option><option value="120">120 SEC</option><option value="180">180 SEC</option></select></label><label>STAGE<select id="rs_st"><option value="-1">HOST PICKS</option><option value="-2">RANDOM</option></select></label></div><div class="sm">BANNED FIGHTERS (the host clicks to ban / unban)</div><div id="rs_ban"></div><div class="sm" id="rms"></div><div><button id="brms">START MATCH</button><button id="brml">LEAVE ROOM</button></div></div><div id="rlp" class="pn" style="display:none"><h2>PREFERRED RULESET</h2><div class="tabs"><button id="rl_t1" class="on">MY RULESET</button><button id="rl_t2">EXPLORE</button></div><div class="sm" id="rl_info"></div>
 <div id="rl_my"><div><button id="rl_on" class="rloff">MY RULESET: OFF</button></div><div class="rset"><label>RULESET NAME<input id="rl_n" type="text" maxlength="16" placeholder="e.g. My rules" autocomplete="off"></label><label>PREFERRED STAGE<select id="rl_m"><option value="">ANY STAGE</option></select></label></div>
 <div class="sm">BANNED FIGHTERS (click to ban / unban)  ·  <span id="rl_cnt"></span></div><div id="rl_ban"></div>
 <div class="sm">SHARE YOUR RULESET (copy the code) OR IMPORT ONE</div><div class="row"><input id="rl_code" type="text" readonly><button id="rl_copy">COPY CODE</button></div><div class="row"><input id="rl_imp" type="text" placeholder="Paste a ruleset code (ACR1...)" autocomplete="off" spellcheck="false"><button id="rl_do">IMPORT</button></div></div>
@@ -44,7 +44,7 @@ const K={};let PR={};
 addEventListener('keydown',e=>{if(e.code=='Backquote'){e.preventDefault();conToggle();return}if(e.target.tagName=='INPUT')return;K[e.code]=1;if(!e.repeat)PR[e.code]=1;if(e.code.startsWith('Arrow')||e.code=='Space'||e.code=='Slash')e.preventDefault()});
 addEventListener('keyup',e=>K[e.code]=0);
 /* g = dash (tap) */
-const GAME_VER='202612230900-d5551b';
+const GAME_VER='202612240900-779b5e';
 const CT=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:'KeyJ',s:'KeyK',n:'KeyL',h:'KeyH',g:'Space'},{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'KeyN',s:'KeyM',n:'Comma',h:'Period',g:'Slash'}];
 /* id: used by admin commands. k: account flag that owns a locked (quest) fighter - add k to any new fighter to make it locked */
 const CH=[{id:'yuji',n:'YUJI ITADORI',col:'#ff86a8',mv:['J  DIVERGENT FIST','K  BLACK FLASH','L  BLACK FLASH BARRAGE'],ut:['BLACK FLASH','BARRAGE']},
@@ -1710,39 +1710,47 @@ function triIcon(X,Y,s,c){x.fillStyle=c;for(const[ox,oy]of[[0,-s/2],[-s/2,0],[s/
    · KNOCKED LOOSE: every hit you take steals a bit of your Triforce (half of it goes to the attacker)
    · UNDERDOG: below half of the leader's Triforce you fill 50% faster
    · FINAL STRETCH: once someone reaches 80%, the zone stops moving */
+/* SHOMER SAF WATCH (event mode): TRIFORCE CLASH's rules on a WATCH POST (an eye) - but a knockout does not end the round: you RESPAWN above the stage.
+   Blessings: LANTERN +25% damage · EYES fast mana · WATCHER 35% less damage taken. */
+const triOn=()=>G.gm=='triforce'||G.gm=='shomer';
+const TRKS=[null,{n:'LANTERN',c:'#ffb02e',d:'+25% DAMAGE'},{n:'EYES',c:'#9fe8ff',d:'FAST MANA'},{n:'WATCHER',c:'#fff3a0',d:'-35% DAMAGE TAKEN'}];
+const trk=()=>G.gm=='shomer'?TRKS:TRK;
+function eyeIcon(X,Y,s,c){X=Math.round(X);Y=Math.round(Y);const w=Math.max(2,Math.round(s*.9)),h=Math.max(3,Math.round(s*.6));x.fillStyle=c;for(let i=0;i<h;i++){const t=(i-(h-1)/2)/((h-1)/2||1),ww=Math.max(1,Math.round(w*Math.sqrt(Math.max(0,1-t*t))));x.fillRect(X-ww,Y-Math.round(h/2)+i,ww*2,1)}const r=Math.max(1,Math.round(s*.17));x.fillStyle='#150c1f';x.fillRect(X-r,Y-r,r*2,r*2)}
+function zIcon(X,Y,s,c){if(G.gm=='shomer')eyeIcon(X,Y,s,c);else triIcon(X,Y,s,c)}
+function respawnS(o){o.hp=o.tr=o.hm;o.x=192;o.y=40;o.vx=o.vy=0;o.inv=100;o.stun=0;o.st='idle';o.mv=null;o.dsh=0;o.frz=0;o.zz=0;o.pl=0;o.rc=0;o.dv=null;burst(192,40,20,['#fff',CH[o.ch].col,'#ffd86b'],3,20);ring(192,40,24,'#ffd86b',14);txt('KNOCKED OUT!  RESPAWNING',192,60,'#ff6b6b',8)}
 const TRI_WIN=600,TRK=[null,{n:'POWER',c:'#ff5a4a',d:'+25% DAMAGE'},{n:'WISDOM',c:'#4a9aff',d:'FAST MANA'},{n:'COURAGE',c:'#4fdf6f',d:'-35% DAMAGE TAKEN'}];
-const triBuff=f=>G.gm!='triforce'||!f?0:f.tbf>0?f.tbk:G.zh===f.i?G.zk:0;
-function triStep(){if(G.gm!='triforce'||G.ko||G.intro>0)return;
+const triBuff=f=>!triOn()||!f?0:f.tbf>0?f.tbk:G.zh===f.i?G.zk:0;
+function triStep(){if(!triOn()||G.ko||G.intro>0)return;
  const lead=Math.max(0,...F.map(q=>q.zp||0)),fin=lead>=TRI_WIN*.8;
- if(fin&&!G.zf){G.zf=1;txt('FINAL STRETCH! THE TRIFORCE STAYS PUT',W/2,70,'#ffd23f',8)}
+ if(fin&&!G.zf){G.zf=1;txt((G.gm=='shomer'?'FINAL STRETCH! THE WATCH POST STAYS PUT':'FINAL STRETCH! THE TRIFORCE STAYS PUT'),W/2,70,'#ffd23f',8)}
  if(!(G.zt>0)){const ps=PL.filter(p=>!p.m&&p.b-p.a>40);const p=ps[Math.min(ps.length-1,Math.floor(rnd(0,ps.length)))],a=Math.max(p.a,20),b=Math.min(p.b,W-20),zw=Math.min(56,b-a-8);
-  G.zw=zw;G.zx=Math.round(rnd(a+zw/2,b-zw/2));G.zy=p.y;G.zt=600;G.zk=1+Math.floor(rnd(0,3));const K=TRK[G.zk];txt('TRIFORCE OF '+K.n+'!',W/2,70,K.c,9);txt(K.d,W/2,80,'#fff',6);ring(G.zx,G.zy-10,30,K.c,16)}
+  G.zw=zw;G.zx=Math.round(rnd(a+zw/2,b-zw/2));G.zy=p.y;G.zt=600;G.zk=1+Math.floor(rnd(0,3));const K=trk()[G.zk];txt((G.gm=='shomer'?'WATCH OF ':'TRIFORCE OF ')+K.n+'!',W/2,70,K.c,9);txt(K.d,W/2,80,'#fff',6);ring(G.zx,G.zy-10,30,K.c,16)}
  if(!fin)G.zt--;
  const inZ=F.filter(f=>!f.out&&!f.air&&Math.abs(f.y-G.zy)<3&&Math.abs(f.x-G.zx)<G.zw/2);G.zc=inZ.length>1?1:0;G.zh=inZ.length==1?inZ[0].i:-1;
  if(inZ.length==1){const f=inZ[0],gain=(f.zp||0)<lead/2?1.5:1;f.zp=(f.zp||0)+gain;if(Math.floor(f.zp/60)>Math.floor((f.zp-gain)/60))txt(Math.round(f.zp/60)+'s',f.x,f.y-48,'#ffd23f',6);
-  if(f.zp>=TRI_WIN){const lo=F.find(q=>q!==f&&!q.out)||F.find(q=>q!==f)||f;G.ko={f:lo,w:f,t:0,to:1};hs=20;fl={a:.8,c:'#fff6c0',k:.05};txt('TRIFORCE CLAIMED!',W/2,80,'#ffd23f',13);jjRnd();return}}
+  if(f.zp>=TRI_WIN){const lo=F.find(q=>q!==f&&!q.out)||F.find(q=>q!==f)||f;G.ko={f:lo,w:f,t:0,to:1};hs=20;fl={a:.8,c:'#fff6c0',k:.05};txt((G.gm=='shomer'?'THE WATCH IS KEPT!':'TRIFORCE CLAIMED!'),W/2,80,'#ffd23f',13);jjRnd();return}}
  /* blessings: Wisdom fills mana */
  for(const f of F){if(f.tbf>0)f.tbf--;if(!f.out&&triBuff(f)==2)f.mp=Math.min(kt(f).mx,f.mp+.14)}
  /* shards */
- if(G.sh){G.sht--;for(const f of F){if(f.out||Math.abs(f.x-G.sx)>11||f.y<G.sy-40||f.y>G.sy+8)continue;G.sh=0;f.tbk=G.sk;f.tbf=360;f.zp=(f.zp||0)+60;const K=TRK[G.sk];txt(K.n+' SHARD! '+K.d,f.x,f.y-56,K.c,7);txt('+1s TRIFORCE',f.x,f.y-46,'#ffd23f',6);ring(G.sx,G.sy-10,22,K.c,14);burst(G.sx,G.sy-10,14,[K.c,'#fff','#ffd23f'],2.5,14);break}
+ if(G.sh){G.sht--;for(const f of F){if(f.out||Math.abs(f.x-G.sx)>11||f.y<G.sy-40||f.y>G.sy+8)continue;G.sh=0;f.tbk=G.sk;f.tbf=360;f.zp=(f.zp||0)+60;const K=trk()[G.sk];txt(K.n+' SHARD! '+K.d,f.x,f.y-56,K.c,7);txt((G.gm=='shomer'?'+1s WATCH':'+1s TRIFORCE'),f.x,f.y-46,'#ffd23f',6);ring(G.sx,G.sy-10,22,K.c,14);burst(G.sx,G.sy-10,14,[K.c,'#fff','#ffd23f'],2.5,14);break}
   if(G.sh&&G.sht<=0)G.sh=0}
  else if((G.sst=(G.sst==null?240:G.sst)-1)<=0){G.sst=480;const ps=PL.filter(p=>!p.m&&p.b-p.a>30);const p=ps[Math.min(ps.length-1,Math.floor(rnd(0,ps.length)))];let sx=Math.round(rnd(Math.max(p.a,16)+8,Math.min(p.b,W-16)-8));
-  if(Math.abs(sx-G.zx)<40&&p.y==G.zy)sx=sx<G.zx?Math.max(20,sx-50):Math.min(W-20,sx+50);G.sh=1;G.sx=sx;G.sy=p.y;G.sk=1+Math.floor(rnd(0,3));G.sht=480;txt('A TRIFORCE SHARD APPEARED!',W/2,90,TRK[G.sk].c,6)}}
+  if(Math.abs(sx-G.zx)<40&&p.y==G.zy)sx=sx<G.zx?Math.max(20,sx-50):Math.min(W-20,sx+50);G.sh=1;G.sx=sx;G.sy=p.y;G.sk=1+Math.floor(rnd(0,3));G.sht=480;txt((G.gm=='shomer'?'A WATCH SHARD APPEARED!':'A TRIFORCE SHARD APPEARED!'),W/2,90,trk()[G.sk].c,6)}}
 /* KNOCKED LOOSE: a hit steals 15 frames of Triforce (half of it goes to the attacker) */
-function triHit(o,f){if(G.gm!='triforce'||!f||f===o||G.ko||!(o.zp>0))return;const st=Math.min(o.zp,15);o.zp-=st;f.zp=(f.zp||0)+st/2;if(st>=10&&fr%3==0)txt('KNOCKED LOOSE!',o.x,o.y-62,'#ffd23f',5)}
-function triDraw(){if(G.gm!='triforce'||!G.zw)return;const K=TRK[G.zk||1],X=Math.round(G.zx),Y=G.zy,w=G.zw,c=G.zc?((fr>>2)&1?'#ffffff':K.c):K.c,pl=.5+.5*Math.sin(fr*.15);
+function triHit(o,f){if(!triOn()||!f||f===o||G.ko||!(o.zp>0))return;const st=Math.min(o.zp,15);o.zp-=st;f.zp=(f.zp||0)+st/2;if(st>=10&&fr%3==0)txt('KNOCKED LOOSE!',o.x,o.y-62,'#ffd23f',5)}
+function triDraw(){if(!triOn()||!G.zw)return;const K=trk()[G.zk||1],X=Math.round(G.zx),Y=G.zy,w=G.zw,c=G.zc?((fr>>2)&1?'#ffffff':K.c):K.c,pl=.5+.5*Math.sin(fr*.15);
  x.globalAlpha=.22+.12*pl;x.fillStyle=c;x.fillRect(X-w/2,Y-64,w,64);x.globalAlpha=.3;x.fillStyle='#fff6c0';x.fillRect(X-w/2+4,Y-64,w-8,64);
  x.globalAlpha=.9;x.fillStyle=c;x.fillRect(X-w/2-2,Y-3,w+4,3);x.fillRect(X-w/2,Y-64,2,64);x.fillRect(X+w/2-2,Y-64,2,64);for(let i=0;i<4;i++){const yy=Y-((fr*1.2+i*16)%64);x.fillStyle='#fff';x.fillRect(X-w/2+4+((i*13)%(w-8)),yy|0,2,2)}x.globalAlpha=1;
- const ty=Y-80+Math.round(Math.sin(fr*.08)*2);triIcon(X,ty,18,'#150c1f');triIcon(X,ty-1,16,'#ffd23f');
- /* the lit piece of the Triforce shows which blessing this zone gives */{const s=16,o2=[[0,-s/2],[-s/2,0],[s/2,0]][(G.zk||1)-1];x.globalAlpha=.85;triIcon(X+o2[0]/2+0,ty-1+o2[1]/2,8,K.c);x.globalAlpha=1}
+ const ty=Y-80+Math.round(Math.sin(fr*.08)*2);zIcon(X,ty,18,'#150c1f');zIcon(X,ty-1,16,'#ffd23f');
+ /* the lit piece of the Triforce shows which blessing this zone gives */if(G.gm!='shomer'){const s=16,o2=[[0,-s/2],[-s/2,0],[s/2,0]][(G.zk||1)-1];x.globalAlpha=.85;zIcon(X+o2[0]/2+0,ty-1+o2[1]/2,8,K.c);x.globalAlpha=1}
  T(K.n,X,Y-58,5.5,K.c);if(G.zc&&(fr>>3)&1)T('CONTESTED!',X,Y-98,6,'#ff5a5a');else if(G.zf)T('FINAL STRETCH',X,Y-98,5.5,(fr>>3)&1?'#ffd23f':'#fff');else if(G.zt<120&&(fr>>3)&1)T('MOVING SOON',X,Y-98,6,'#fff');
- if(G.sh){const S=TRK[G.sk],by=G.sy-14+Math.round(Math.sin(fr*.12)*3),bl=G.sht<120&&(fr>>2)&1;if(!bl){x.globalAlpha=.35;x.fillStyle=S.c;x.fillRect(G.sx-7,by-8,14,14);x.globalAlpha=1;triIcon(G.sx,by,9,'#150c1f');triIcon(G.sx,by-1,7,S.c);x.fillStyle='#fff';x.fillRect(G.sx-1,by-4,1,1)}}
- for(const f of F){const b=triBuff(f);if(!b||f.out)continue;const S=TRK[b];triIcon(f.x,f.y-50+Math.round(Math.sin(fr*.2)),6,S.c);if(fr%6==0)E.push({k:'p',x:f.x+rnd(-7,7),y:f.y-rnd(4,34),vx:0,vy:-.8,l:12,m:12,c:S.c,s:1,g:0})}}
-function triBar(f,i,L,bx,w,py){if(G.gm!='triforce'||f.out)return;const y=py+15,k=Math.min(1,(f.zp||0)/TRI_WIN);x.fillStyle='#120a1a';x.fillRect(bx-1,y-1,w+2,5);x.fillStyle='#ffd23f';x.fillRect(L?bx:bx+w-((w*k)|0),y,(w*k)|0,3);triIcon(L?bx+w+6:bx-6,y+1,6,'#ffd23f');T(Math.floor(k*100)+'%',L?bx+w+12:bx-12,y+2,4.6,'#ffd23f',L?'left':'right');
- const b=triBuff(f);if(b){const S=TRK[b];T(S.n+' '+(f.tbf>0?Math.ceil(f.tbf/60)+'s':'(ZONE)'),L?bx:bx+w,y+8,4.6,S.c,L?'left':'right')}}
+ if(G.sh){const S=trk()[G.sk],by=G.sy-14+Math.round(Math.sin(fr*.12)*3),bl=G.sht<120&&(fr>>2)&1;if(!bl){x.globalAlpha=.35;x.fillStyle=S.c;x.fillRect(G.sx-7,by-8,14,14);x.globalAlpha=1;zIcon(G.sx,by,9,'#150c1f');zIcon(G.sx,by-1,7,S.c);x.fillStyle='#fff';x.fillRect(G.sx-1,by-4,1,1)}}
+ for(const f of F){const b=triBuff(f);if(!b||f.out)continue;const S=trk()[b];zIcon(f.x,f.y-50+Math.round(Math.sin(fr*.2)),6,S.c);if(fr%6==0)E.push({k:'p',x:f.x+rnd(-7,7),y:f.y-rnd(4,34),vx:0,vy:-.8,l:12,m:12,c:S.c,s:1,g:0})}}
+function triBar(f,i,L,bx,w,py){if(!triOn()||f.out)return;const y=py+15,k=Math.min(1,(f.zp||0)/TRI_WIN);x.fillStyle='#120a1a';x.fillRect(bx-1,y-1,w+2,5);x.fillStyle='#ffd23f';x.fillRect(L?bx:bx+w-((w*k)|0),y,(w*k)|0,3);zIcon(L?bx+w+6:bx-6,y+1,6,'#ffd23f');T(Math.floor(k*100)+'%',L?bx+w+12:bx-12,y+2,4.6,'#ffd23f',L?'left':'right');
+ const b=triBuff(f);if(b){const S=trk()[b];T(S.n+' '+(f.tbf>0?Math.ceil(f.tbf/60)+'s':'(ZONE)'),L?bx:bx+w,y+8,4.6,S.c,L?'left':'right')}}
 /* CPU in Triforce Clash: get to the zone (drop / climb), and don't wander out of it */
-const triIn=f=>G.gm=='triforce'&&G.zw&&!f.air&&Math.abs(f.y-G.zy)<3&&Math.abs(f.x-G.zx)<G.zw/2-3;
-function triAI(f,o,R){if(G.gm!='triforce'||!G.zw)return null;if(G.sh&&!(f.tbf>0)&&Math.abs(G.sx-f.x)+Math.abs(G.sy-f.y)<Math.abs(G.zx-f.x)+Math.abs(G.zy-f.y)&&!triIn(f)){const dx=G.sx-f.x,dy=G.sy-f.y;if(Math.abs(dx)>3)R[dx>0?'r':'l']=1;if(dy<-18&&!f.air)R.u=1;else if(dy<-18&&f.air&&f.vy>0&&f.j<kt(f).jumps)R.u=1;else if(dy>18&&!f.air&&!f.gd)R.d=1;return R}const dx=G.zx-f.x,dy=G.zy-f.y;
+const triIn=f=>triOn()&&G.zw&&!f.air&&Math.abs(f.y-G.zy)<3&&Math.abs(f.x-G.zx)<G.zw/2-3;
+function triAI(f,o,R){if(!triOn()||!G.zw)return null;if(G.sh&&!(f.tbf>0)&&Math.abs(G.sx-f.x)+Math.abs(G.sy-f.y)<Math.abs(G.zx-f.x)+Math.abs(G.zy-f.y)&&!triIn(f)){const dx=G.sx-f.x,dy=G.sy-f.y;if(Math.abs(dx)>3)R[dx>0?'r':'l']=1;if(dy<-18&&!f.air)R.u=1;else if(dy<-18&&f.air&&f.vy>0&&f.j<kt(f).jumps)R.u=1;else if(dy>18&&!f.air&&!f.gd)R.d=1;return R}const dx=G.zx-f.x,dy=G.zy-f.y;
  if(!triIn(f)&&(Math.abs(o.x-f.x)>30||Math.random()<.8)){if(Math.abs(dx)>4)R[dx>0?'r':'l']=1;if(dy<-18&&!f.air&&Math.abs(dx)<120)R.u=1;else if(dy<-18&&f.air&&f.vy>0&&f.j<kt(f).jumps)R.u=1;else if(dy>18&&!f.air&&!f.gd&&Math.abs(dx)<70)R.d=1;return R}return null}
 function triKeep(f,R){if(!triIn(f))return R;if(R.l&&f.x-3<G.zx-G.zw/2+4)R.l=0;if(R.r&&f.x+3>G.zx+G.zw/2-4)R.r=0;R.g=0;return R}
 
@@ -1926,6 +1934,7 @@ function rlAnimDraw(){if(!rlAnim)return;const t=++rlAnim.t,pz=rlAnim.pz,op=Math.
 /* ---------- the event calendar (for the NEWS screen). To announce a coming event, add it to NEWS_SOON ---------- */
 const NEWS_NOW=[
  {n:'THE REMAKE OF LEGENDS',c:'#2e8f4e',end:()=>RL_END,inc:['New fighters: LINK, ZELDA and GANONDORF','New mode: TRIFORCE CLASH (PLAY > EVENT MODES)','Chests: Dark Link 1% · skins 10% · medallions · crystals','Album, daily shop · coins for every win']},
+ {n:'SHOMER SAF',c:'#c9a227',end:()=>'',inc:['New mode: SHOMER SAF WATCH (PLAY > EVENT MODES)','Like Triforce Clash - but if you are knocked out, you respawn','New fighters: ASIAN MOM and YONATAN MANOR (4 forms)']},
  {n:'HANUKKAH 2026',c:'#2a5ad8',end:()=>HANUKKAH_END,inc:['Free skins: TSUKUNA HAMACCABI + ANTIDEKU','CANDLE CATCH mode (first to 8 candles)','Quest: FESTIVAL OF LIGHTS - the YEHUDITO skin']}];
 const NEWS_SOON=[{n:'YUJI TRUMP SKIN',c:'#ff5a4a',when:'JANUARY 2027',inc:['A brand-new skin for YUJI ITADORI','Release day: JANUARY - the exact date will be revealed soon!']}];   /* e.g. {n:'???',c:'#c4283c',when:'JANUARY',inc:['A new event is coming...']} */
 const NEWS_PAST=[
@@ -1966,6 +1975,7 @@ function uiMouse(){c.addEventListener('mousemove',e=>{const r=c.getBoundingClien
    if(p.y>=24&&p.y<36&&p.x>=x0&&p.x<x0+tabs*(tw+4)){const i=Math.floor((p.x-x0)/(tw+4));if(shopEv){evTab=i;evSel=0}else shopSetTab(i);shopMsg=''}
    else if(shopEv&&evTab==1){for(let i=0;i<2;i++){const cx=24+i*172;if(p.x>=cx&&p.x<cx+164&&p.y>=94&&p.y<183){if(evSel==i)evAct();else{evSel=i;shopMsg=''}}}}
    else if(shopEv&&evTab==0){if(p.y>=176&&p.y<194)evAct()}
+   else if(shopEv&&evTab==2){if(p.y>=160&&p.y<188)evAct()}
    else if(!shopEv){if(p.y>=50&&p.y<176){const i=Math.floor((p.x-22)/88);if(i>=0&&i<4&&p.x-22-i*88<84){if(shopSel2==i)shopBuy();else{shopSel2=i;shopMsg=''}}}}}
   if(hit){e.stopImmediatePropagation();e.preventDefault()}},{capture:true})}
 /* ---------- the NEWS screen: a newspaper ---------- */
@@ -2002,13 +2012,24 @@ function drawProfile(){x.fillStyle='rgba(10,4,24,.75)';x.fillRect(0,0,W,H);const
  L.forEach((r,i)=>{if(i%2==0){x.fillStyle='rgba(255,255,255,.04)';x.fillRect(X+76,Y+6+i*12,w-82,11)}row(r[0],r[1],Y+12+i*12,r[2])});
  T('ALBUM',X+80,Y+h-10,5,'#cdb8ff','left');T('ESC: back',W/2,H-8,5,'#cdb8ff');MEDS.forEach((m,i)=>medIcon(m,X+112+i*16,Y+h-10,5,(a[MDK(m)]||0)>0))}
 /* ---------- the EVENTS screen: one tab per event ---------- */
-const EVTABS=['REMAKE OF LEGENDS','HANUKKAH'];
+const EVTABS=['REMAKE OF LEGENDS','HANUKKAH','SHOMER SAF'];
 function evHead(){T('EVENTS',W/2,13,17,'#ffe36b');const a=user&&accts[user];rlMig(a);
- EVTABS.forEach((n,i)=>{const w=96,X=W/2-EVTABS.length*(w+4)/2+i*(w+4),on=i==evTab;x.fillStyle=on?(i==0?'#2e8f4e':'#2a5ad8'):'rgba(15,8,35,.9)';x.fillRect(X,24,w,12);x.fillStyle=on?'#ffe36b':'#8a6be0';x.fillRect(X,24,w,1);x.fillRect(X,35,w,1);T(n,X+w/2,30,6,on?'#fff':'#cdb8ff')});
- T('A/D: EVENTS',W/2-104,30,4.6,'#8a7aa8','right');
+ EVTABS.forEach((n,i)=>{const w=96,X=W/2-EVTABS.length*(w+4)/2+i*(w+4),on=i==evTab;x.fillStyle=on?(i==0?'#2e8f4e':i==1?'#2a5ad8':'#c9a227'):'rgba(15,8,35,.9)';x.fillRect(X,24,w,12);x.fillStyle=on?'#ffe36b':'#8a6be0';x.fillRect(X,24,w,1);x.fillRect(X,35,w,1);T(n,X+w/2,30,6,on?'#fff':'#cdb8ff')});
+ T('A/D: EVENTS',W-6,40,4.2,'#8a7aa8','right');
  if(a){coinIcon(W-62,12,4);T((a.rlc||0)+'/'+CHEST_COST,W-55,12,6,'#ffd23f','left');crystalIcon(W-24,12);T(String(a.cry||0),W-18,12,6,'#7ad8ff','left')}}
-function drawEvents(){x.fillStyle='rgba(10,4,24,.65)';x.fillRect(0,0,W,H);evHead();if(evTab==0)drawEvRL();else drawEvHK();
+function drawEvents(){x.fillStyle='rgba(10,4,24,.65)';x.fillRect(0,0,W,H);evHead();if(evTab==0)drawEvRL();else if(evTab==1)drawEvHK();else drawEvSS();
  T(shopMsg||'',W/2,H-6,5.5,'#fff')}
+function drawEvSS(){x.fillStyle='rgba(14,16,40,.94)';x.fillRect(14,42,356,150);x.fillStyle='#ffd86b';x.fillRect(14,42,356,1);x.fillRect(14,191,356,1);x.fillRect(14,42,1,150);x.fillRect(369,42,1,150);
+ T('SHOMER SAF',W/2,52,12,'#ffd86b');T('THE WATCHER OF THE ANIMERSE',W/2,62,5.5,'#9fd0ff');
+ spr({ch:40,f:1,st:'idle',vx:0,air:0,mv:null},50,128,1.5);spr({ch:43,f:-1,st:'idle',vx:0,air:0,mv:null},334,128,1.5);
+ T('NEW EVENT MODE: SHOMER SAF WATCH',W/2,76,7,'#fff');
+ T('Stand in the WATCH POST alone to fill your Watch. 10 s wins the round!',W/2,87,5,'#ffe9a8');
+ T('LANTERN +25% DMG · EYES fast mana · WATCHER -35% DMG TAKEN',W/2,95,4.6,'#ffd86b');
+ T('Watch shards appear · every hit you take knocks your Watch loose',W/2,103,4.6,'#bfe0ff');
+ T((fr>>4)&1?'KNOCKED OUT? YOU RESPAWN!':'DIE - AND COME BACK!',W/2,114,8,(fr>>4)&1?'#7dffa8':'#ffffff');
+ T('NEW FIGHTERS: ASIAN MOM  ·  YONATAN MANOR (4 FORMS)',W/2,127,5,'#ffb0d0');
+ T('PLAY > EVENT MODES > SHOMER SAF',W/2,140,4.6,'#8a7aa8');
+ x.fillStyle=(fr>>4)&1?'#e8b830':'#c9a227';x.fillRect(W/2-52,160,104,20);x.fillStyle='#150c1f';x.fillRect(W/2-52,160,104,1);x.fillRect(W/2-52,179,104,1);T('PLAY SHOMER SAF  (ENTER)',W/2,170,6,'#150c1f')}
 function drawEvRL(){const a=user&&accts[user];ootFrame(14,42,356,150);
  T('THE REMAKE OF LEGENDS',W/2,52,12,'#ffd23f');{const ms=qLeft(RL_Q);T(ms<Infinity?(ms<=0?'THIS EVENT HAS ENDED':'ENDS IN '+Math.floor(ms/864e5)+'D '+Math.floor(ms/36e5)%24+'H'):'LIMITED-TIME EVENT',W/2,62,5.5,'#ffb0b8')}
  T('The heroes and villains of an ancient legend join Anime Clash!',W/2,71,6,'#e8f4e8');
@@ -2031,7 +2052,7 @@ function drawEvHK(){x.fillStyle='rgba(14,22,60,.94)';x.fillRect(14,42,356,150);x
   const st=q.st,lab=st=='done'?'OWNED':st=='claim'?'ENTER: CLAIM!':st=='new'?'ENTER: START QUEST':st=='run'?'IN PROGRESS':st=='ended'?'ENDED':st=='guest'?'LOG IN':'';
   x.fillStyle=st=='claim'?((fr>>4)&1?'#2fae5a':'#1f8a45'):st=='done'?'#3a5a3a':'#2a3a7a';x.fillRect(cx+20,cy+ch-16,cw-40,11);T(lab,cx+cw/2,cy+ch-10.5,5.5,'#fff')});
  T('W/S choose  ·  ENTER',W/2,186,5,'#8aa0d8')}
-function evAct(){if(evTab==0){const a=user&&accts[user];if(!a){shopMsg='LOG IN TO OPEN CHESTS';return}rlMig(a);if(rlAnim)return;if((a.rlc||0)>=CHEST_COST){a.rlc-=CHEST_COST;const pz=rlRoll(a);LS.set('ac_accts',accts);rlAnim={t:0,pz};shopMsg=pz.n+'  ·  '+pz.s}else shopMsg='WIN FIGHTS TO EARN COINS: '+(a.rlc||0)+' / '+CHEST_COST;return}const hk=QS.map((q,i)=>[q,i]).filter(([q])=>q.end===HANUKKAH_END);const p=hk[evSel];if(!p)return;shopSel=p[1];shopAct()}
+function evAct(){if(evTab==2){mode='cpu';GMODE='shomer';LS.set('ac_gm',GMODE);show('menu');return}if(evTab==0){const a=user&&accts[user];if(!a){shopMsg='LOG IN TO OPEN CHESTS';return}rlMig(a);if(rlAnim)return;if((a.rlc||0)>=CHEST_COST){a.rlc-=CHEST_COST;const pz=rlRoll(a);LS.set('ac_accts',accts);rlAnim={t:0,pz};shopMsg=pz.n+'  ·  '+pz.s}else shopMsg='WIN FIGHTS TO EARN COINS: '+(a.rlc||0)+' / '+CHEST_COST;return}const hk=QS.map((q,i)=>[q,i]).filter(([q])=>q.end===HANUKKAH_END);const p=hk[evSel];if(!p)return;shopSel=p[1];shopAct()}
 function evKeys(){if(PR.KeyA||PR.ArrowLeft){evTab=(evTab+EVTABS.length-1)%EVTABS.length;evSel=0;shopMsg='';return}if(PR.KeyD||PR.ArrowRight){evTab=(evTab+1)%EVTABS.length;evSel=0;shopMsg='';return}
  if(evTab==1&&(PR.KeyW||PR.ArrowUp||PR.KeyS||PR.ArrowDown)){evSel^=1;shopMsg=''}if(PR.Enter||PR.Space)evAct()}
 
@@ -2605,7 +2626,7 @@ function michAfter(o,f,dm){michAfter0(o,f,dm);ywAfter(o,f,dm)}
 function michTie(f){if(mode=='train'||G.ko)return false;const g=F.find(q=>q!==f&&!q.out&&q.ch==36);if(!g)return false;
  fl={a:1,c:'#fffbe8',k:.025};sh=Math.max(sh,12);hs=Math.max(hs,24);txt('EQUAL POWER!',W/2,158,'#fff6c0',13);txt('THE TORAH MEETS THE ORIGIN',W/2,174,'#ffe36b',8);
  for(const q of [f,g]){q.hp=0;q.st='hurt';q.mv=null;q.stun=200;q.vy=-3;q.vx=(q.x<W/2?-1:1)*2;q.air=1;burst(q.x,q.y-18,36,['#fff','#ffe36b','#fff3a0',...MI_RB],5,24,-.04);for(let k=1;k<5;k++)ring(q.x,q.y-18,12+k*14,k%2?'#ffe36b':'#fff',14+k*4)}
- if(G.gm=='candle'){respawnC(f);respawnC(g);return true}
+ if(G.gm=='candle'){respawnC(f);respawnC(g);return true}if(G.gm=='shomer'){respawnS(f);respawnS(g);return true}
  G.tie=1;G.ko={f:g,w:f,t:0,rnd:1};return true}
 /* =====================================================================================================================
    LORE (main menu): THE ANIMERSE - the story of Michael in five pages - and a short lore entry for every fighter
@@ -2721,7 +2742,7 @@ const TG=(f,o)=>G.ffa?F.filter(q=>q!==f&&!q.out):[o];
 /* Candle Catch: a knockout doesn't end the match - you respawn with full HP and drop one candle where you fell */
 function respawnC(o){const dx=Math.max(20,Math.min(W-20,o.x));o.hp=o.tr=o.hm;o.x=192;o.y=40;o.vx=o.vy=0;o.inv=100;o.stun=0;o.st='idle';o.mv=null;o.dsh=0;o.frz=0;o.zz=0;o.pl=0;o.rc=0;o.dv=null;
  burst(192,40,20,['#fff',CH[o.ch].col],3,20);txt('KNOCKED OUT!',192,60,'#ff6b6b',10);if((o.cnd||0)>0){o.cnd--;G.cds.push({x:dx,y:PL[0].y,a:0});txt('DROPPED A CANDLE!',dx,PL[0].y-30,'#ffd23f',8)}}
-function elim(o,f,ro){if(G.gm=='candle'){respawnC(o);return}if(!G.ffa){G.ko={f:o,w:f,t:0};jjRnd();if(!ro){hs=24;sh=10;fl={a:1,c:'#fff',k:.05}}return}
+function elim(o,f,ro){if(G.gm=='candle'){respawnC(o);return}if(G.gm=='shomer'){respawnS(o);return}if(!G.ffa){G.ko={f:o,w:f,t:0};jjRnd();if(!ro){hs=24;sh=10;fl={a:1,c:'#fff',k:.05}}return}
 o.out=1;o.pl=0;o.frz=0;o.dsh=0;burst(o.x,Math.min(o.y,H)-18,40,['#fff',CH[o.ch].col,'#ffd23f'],5,26);ring(o.x,Math.min(o.y,H)-18,40,'#fff',18);txt('ELIMINATED!',Math.max(40,Math.min(W-40,o.x)),Math.min(o.y,H-10)-50,'#ff6b6b',11);hs=Math.max(hs,16);sh=Math.max(sh,8);fl={a:.7,c:'#fff',k:.06};
 const al=F.filter(q=>!q.out);if(al.length<=1){G.ko={f:o,w:al[0]||f,t:0};jjRnd();hs=24;sh=10;fl={a:1,c:'#fff',k:.05}}}
 /* ---------- CANDLE CATCH (Hanukkah mode): a candle appears every 10 s, first to grab 8 wins (a knockout still wins too).
@@ -3193,12 +3214,12 @@ if(scene=='main'){const n=MENUS[menu].i.length;if(PR.KeyW||PR.ArrowUp)ms=(ms+n-1
 if(scene=='online'||scene=='room'||scene=='ruleset'){PR={};return}
 if(scene=='shop'){if(PR.Escape){shopLeave();show('main')}else if(shopKeys()){}else if(PR.KeyW||PR.ArrowUp||PR.KeyS||PR.ArrowDown){shopSel=(shopSel+(PR.KeyW||PR.ArrowUp?QS.length-1:1))%QS.length;shopMsg=''}else if(PR.Enter||PR.Space)shopAct();PR={};return}
 if(scene=='wait'){if(net.over){if(PR.Enter)show(ROOM?'room':'main')}else if(PR.Escape)ncancel();PR={};return}
-if(scene=='maps'){if(net.pick&&net.slot==0&&!net.rs&&PR.KeyC)net.gm=!net.gm?'candle':net.gm=='candle'?'triforce':'';{const nM=MAPS.length;if(PR.KeyA||PR.ArrowLeft)msel=(msel+nM-1)%nM;if(PR.KeyD||PR.ArrowRight)msel=(msel+1)%nM;if(PR.KeyW||PR.KeyS||PR.ArrowUp||PR.ArrowDown)msel=msel<3?Math.min(nM-1,msel+3):msel-3}if(PR.Enter||PR.Space){stage=msel;if(net.pick){gsend({t:'start',stage,c:sel.slice(0,net.np||2),sk:skn.slice(0,net.np||2),gm:net.gm||'',rl:rlWire()});rlNote(stage);startOnline()}else startGame()}if(PR.Escape){if(net.pick)netAbort();else show('menu')}PR={};return}
-if(scene=='menu'){if(net.pick){if(!own(sel[net.slot])||jjBan(sel[net.slot]))sel[net.slot]=jjFirstOk()}else{if(!own(sel[0]))sel[0]=0;if(!own(sel[1]))sel[1]=0}if(net.pick){const sl=net.slot;if(!net.locked){if(PR.KeyA||PR.ArrowLeft)sel[sl]=cyc(sel[sl],-1);if(PR.KeyD||PR.ArrowRight)sel[sl]=cyc(sel[sl],1);{const L2=skinList(sel[sl]);if(!L2.includes(skn[sl]))skn[sl]='';const j=L2.indexOf(skn[sl]);if(PR.KeyW||PR.ArrowUp)skn[sl]=L2[(j+1)%L2.length];if(PR.KeyS||PR.ArrowDown)skn[sl]=L2[(j-1+L2.length)%L2.length]}if((PR.Enter||PR.Space)&&!rlWait()){net.locked=1;nsend({t:'pick',c:sel[sl],s:sl,k:skn[sl]||'',rl:rlWire()});if(sl==0){if(net.oc!=null)jjToMaps()}else{net.msg='LOCKED IN - WAITING FOR '+net.opp.toUpperCase();show('wait')}}}if(PR.KeyC&&net.rs)toast={m:'THE ROOM HOST SETS THE MODE',t:120};else if(PR.KeyC){if(net.slot==0){net.gm=!net.gm?'candle':net.gm=='candle'?'triforce':'';toast={m:(net.gm=='candle'?'CANDLE CATCH':net.gm=='triforce'?'TRIFORCE CLASH':'NORMAL FIGHT')+' (you are the host)',t:120}}else toast={m:'ONLY THE HOST CAN CHANGE THE MODE',t:120}}if(PR.Escape)netAbort();PR={};return}
+if(scene=='maps'){if(net.pick&&net.slot==0&&!net.rs&&PR.KeyC)net.gm=!net.gm?'candle':net.gm=='candle'?'triforce':net.gm=='triforce'?'shomer':'';{const nM=MAPS.length;if(PR.KeyA||PR.ArrowLeft)msel=(msel+nM-1)%nM;if(PR.KeyD||PR.ArrowRight)msel=(msel+1)%nM;if(PR.KeyW||PR.KeyS||PR.ArrowUp||PR.ArrowDown)msel=msel<3?Math.min(nM-1,msel+3):msel-3}if(PR.Enter||PR.Space){stage=msel;if(net.pick){gsend({t:'start',stage,c:sel.slice(0,net.np||2),sk:skn.slice(0,net.np||2),gm:net.gm||'',rl:rlWire()});rlNote(stage);startOnline()}else startGame()}if(PR.Escape){if(net.pick)netAbort();else show('menu')}PR={};return}
+if(scene=='menu'){if(net.pick){if(!own(sel[net.slot])||jjBan(sel[net.slot]))sel[net.slot]=jjFirstOk()}else{if(!own(sel[0]))sel[0]=0;if(!own(sel[1]))sel[1]=0}if(net.pick){const sl=net.slot;if(!net.locked){if(PR.KeyA||PR.ArrowLeft)sel[sl]=cyc(sel[sl],-1);if(PR.KeyD||PR.ArrowRight)sel[sl]=cyc(sel[sl],1);{const L2=skinList(sel[sl]);if(!L2.includes(skn[sl]))skn[sl]='';const j=L2.indexOf(skn[sl]);if(PR.KeyW||PR.ArrowUp)skn[sl]=L2[(j+1)%L2.length];if(PR.KeyS||PR.ArrowDown)skn[sl]=L2[(j-1+L2.length)%L2.length]}if((PR.Enter||PR.Space)&&!rlWait()){net.locked=1;nsend({t:'pick',c:sel[sl],s:sl,k:skn[sl]||'',rl:rlWire()});if(sl==0){if(net.oc!=null)jjToMaps()}else{net.msg='LOCKED IN - WAITING FOR '+net.opp.toUpperCase();show('wait')}}}if(PR.KeyC&&net.rs)toast={m:'THE ROOM HOST SETS THE MODE',t:120};else if(PR.KeyC){if(net.slot==0){net.gm=!net.gm?'candle':net.gm=='candle'?'triforce':net.gm=='triforce'?'shomer':'';toast={m:(net.gm=='candle'?'CANDLE CATCH':net.gm=='triforce'?'TRIFORCE CLASH':net.gm=='shomer'?'SHOMER SAF WATCH':'NORMAL FIGHT')+' (you are the host)',t:120}}else toast={m:'ONLY THE HOST CAN CHANGE THE MODE',t:120}}if(PR.Escape)netAbort();PR={};return}
 if(PR.KeyA)sel[0]=cyc(sel[0],-1);if(PR.KeyD)sel[0]=cyc(sel[0],1);if(PR.ArrowLeft)sel[1]=cyc(sel[1],-1);if(PR.ArrowRight)sel[1]=cyc(sel[1],1);
 {const cyS=(i,d)=>{const L2=skinList(sel[i]),j=L2.indexOf(skn[i]);skn[i]=L2[((j<0?0:j)+d+L2.length)%L2.length]};for(let i=0;i<2;i++)if(!skinList(sel[i]).includes(skn[i]))skn[i]='';
  if(PR.KeyW)cyS(0,1);if(PR.KeyS)cyS(0,-1);if(mode=='pvp'){if(PR.ArrowUp)cyS(1,1);if(PR.ArrowDown)cyS(1,-1)}else skn[1]=''}
-if(mode!='train'){if(PR.KeyC){GMODE=GMODE==''?'candle':GMODE=='candle'?'triforce':'';LS.set('ac_gm',GMODE);toast={m:GMODE=='candle'?'CANDLE CATCH  ·  first to 8 candles wins':GMODE=='triforce'?'TRIFORCE CLASH  ·  hold the zone alone for 10 s':'NORMAL FIGHT',t:120}}if(PR.KeyB&&mode=='cpu'){CPUD=(cpuD()+1)%4;LS.set('cpu_diff',CPUD);toast={m:'CPU LEVEL: '+CPUL[CPUD].n,t:90}}if(PR.KeyT){FFA=!FFA;LS.set('ac_ffa',FFA)}if(FFA){if(!own(sel[2]))sel[2]=own(2)?2:cyc(0,1);if(PR.KeyQ)sel[2]=cyc(sel[2],-1);if(PR.KeyE)sel[2]=cyc(sel[2],1)}}if(PR.Escape)show('main');if(PR.Enter||PR.Space)show('maps');PR={};return}
+if(mode!='train'){if(PR.KeyC){GMODE=GMODE==''?'candle':GMODE=='candle'?'triforce':GMODE=='triforce'?'shomer':'';LS.set('ac_gm',GMODE);toast={m:GMODE=='candle'?'CANDLE CATCH  ·  first to 8 candles wins':GMODE=='triforce'?'TRIFORCE CLASH  ·  hold the zone alone for 10 s':GMODE=='shomer'?'SHOMER SAF WATCH  ·  hold the post alone for 10 s  ·  you respawn if knocked out':'NORMAL FIGHT',t:120}}if(PR.KeyB&&mode=='cpu'){CPUD=(cpuD()+1)%4;LS.set('cpu_diff',CPUD);toast={m:'CPU LEVEL: '+CPUL[CPUD].n,t:90}}if(PR.KeyT){FFA=!FFA;LS.set('ac_ffa',FFA)}if(FFA){if(!own(sel[2]))sel[2]=own(2)?2:cyc(0,1);if(PR.KeyQ)sel[2]=cyc(sel[2],-1);if(PR.KeyE)sel[2]=cyc(sel[2],1)}}if(PR.Escape)show('main');if(PR.Enter||PR.Space)show('maps');PR={};return}
 if(PR.Escape){show('main');PR={};return}
 if(cut){cut.t++;if((cut.f.ch==5||cut.f.ch==7||cut.f.ch==8||cut.f.ch==9||cut.f.ch==11)&&cut.t==1)sfx.play(cut.f.ch==5?'bj':cut.f.ch==7?'hp':cut.f.ch==8?'iv':cut.f.ch==9?'rg':'ms','u'+(fr-1)+'_'+cut.f.i,net.on&&G.online?Math.max(0,(net.nf-fr)/60):0);if(cut.t>=115){const f=cut.f;cut=null;if(F.some(q=>q!==f&&q.st=='ult'&&q.lk&&F[q.ut]===f)){f.mp=Math.min(kt(f).mx,f.mp+UC(f));if(f.ch==5||f.ch==7||f.ch==8||f.ch==9||f.ch==11)sfx.stop()}else{f.st='ult';f.t=0;f.hx=undefined;f.ut=null}}PR={};return}
 if(hs>0){hs--;return}
@@ -3254,13 +3275,13 @@ const bh=26*p;x.fillStyle='#000';x.fillRect(0,0,W,bh);x.fillRect(0,H-bh,W,bh);T(
 if(t<6){x.fillStyle='rgba(255,255,255,'+(1-t/6)+')';x.fillRect(0,0,W,H)}
 if(t>100){x.fillStyle='rgba(255,255,255,'+(t-100)/15+')';x.fillRect(0,0,W,H)}}
 const MENUS={main:{i:['PLAY','TRAINING','EVENTS','SHOP','LORE','LOG OUT'],d:['Single player or multiplayer','Practice on a training dummy','LIMITED TIME: THE REMAKE OF LEGENDS · HANUKKAH','Chests, the daily shop and your album','The story of the Animerse and every fighter','Switch account']},
-play:{i:['SINGLE PLAYER','EVENT MODES','MULTIPLAYER','BACK'],d:['Fight the computer · 4 levels: press B on the fighter screen','TRIFORCE CLASH (new!) and CANDLE CATCH','Fight a friend (press C there for candles)','Go back']},
-events:{i:['TRIFORCE CLASH','CANDLE CATCH','BACK'],d:['THE REMAKE OF LEGENDS vs CPU: hold the zone 10 s · Power/Wisdom/Courage blessings · shards','HANUKKAH MODE vs CPU: first to grab 8 candles wins','Go back']},
+play:{i:['SINGLE PLAYER','EVENT MODES','MULTIPLAYER','BACK'],d:['Fight the computer · 4 levels: press B on the fighter screen','SHOMER SAF (new!), TRIFORCE CLASH and CANDLE CATCH','Fight a friend (press C there for candles)','Go back']},
+events:{i:['TRIFORCE CLASH','CANDLE CATCH','SHOMER SAF','BACK'],d:['THE REMAKE OF LEGENDS vs CPU: hold the zone 10 s · Power/Wisdom/Courage blessings · shards','HANUKKAH MODE vs CPU: first to grab 8 candles wins','SHOMER SAF WATCH vs CPU: like Triforce Clash - but if you are knocked out, you respawn!','Go back']},
 multi:{i:['LOCAL (THIS PC)','ONLINE','MY RULESET','BACK'],d:['Two players on this keyboard','Challenge a player by username - ranked','Your preferred stage + banned fighters for online matches','Go back']}};
 const ML={train:'TRAINING',cpu:'VS CPU',pvp:'MULTIPLAYER'};
 function act(i){ms=0;if(menu=='main'){if(i==0)menu='play';else if(i==1){mode='train';show('menu')}else if(i==2){shopEv=true;shopSel=0;shopMsg='';show('shop')}else if(i==3){shopEv=false;shopSetTab(0);show('shop')}else if(i==4)loreOpen();else{un.value=user&&accts[user]?accts[user].n:'';nclose();user=null;LS.set('ac_last',null);show('login')}}
 else if(menu=='play'){if(i==0){mode='cpu';GMODE='';LS.set('ac_gm',GMODE);show('menu')}else if(i==1)menu='events';else if(i==2)menu='multi';else menu='main'}
-else if(menu=='events'){if(i<2){mode='cpu';GMODE=i==0?'triforce':'candle';LS.set('ac_gm',GMODE);show('menu')}else menu='play'}
+else if(menu=='events'){if(i<3){mode='cpu';GMODE=i==0?'triforce':i==1?'candle':'shomer';LS.set('ac_gm',GMODE);show('menu')}else menu='play'}
 else{if(i==0){mode='pvp';show('menu')}else if(i==1)show('online');else if(i==2)rlOpen('multi');else menu='play'}}
 function drawMain(){const M=MENUS[menu],n=M.i.length;ms=Math.min(ms,n-1);x.fillStyle='rgba(10,4,24,.5)';x.fillRect(0,0,W,H);T('VERSION '+GAME_VER,W-4,H-5,4.5,'#9a8ab8','right');
 T('ANIME CLASH',W/2+2,30,34,'#ff3b6b');T('ANIME CLASH',W/2,28,34,'#ffe36b');
@@ -3289,7 +3310,7 @@ T(msg,W/2,185,7.5,act?'#fff':'#cdb8ff');if(shopMsg)T(shopMsg,W/2,203,8,'#6fe38a'
 function drawWait(){x.fillStyle='rgba(10,4,24,.72)';x.fillRect(0,0,W,H);T(net.msg||'',W/2,95,11,'#ffe36b');T(net.over?'PRESS ENTER':'ESC: cancel',W/2,130,8,'#fff');if(!net.over)for(let i=0;i<3;i++)if(((fr>>4)%3)==i)T('.',W/2-10+i*10,112,16,'#fff')}
 function drawPick(){if(net.rs){const s=net.rs;T('ROOM MATCH  ·  '+(s.gm=='candle'?'CANDLE CATCH':'FIRST TO '+s.rw)+'  ·  TIMER '+(s.tm?s.tm+'s':'OFF')+'  ·  '+(s.ban||[]).length+' BANNED',W/2,181,5,'#9fd0ff')}else if(net.rk&&CH.some((c,i)=>c.nr&&own(i)))T('NESHAMA TEHORA AND ALL 4 MICHAELS ARE BANNED FROM RANKED',W/2,181,5,'#ff9a9a');x.fillStyle='rgba(10,4,24,.88)';x.fillRect(0,186,W,30);T(net.locked?(net.slot==0&&net.oc==null?'LOCKED IN - WAITING FOR '+net.opp.toUpperCase():'LOCKED IN'):'A/D or ←/→ choose your fighter · ENTER lock in',W/2,194,8,'#ffe36b');T((net.np>=3?net.np+'-WAY FFA vs ':net.rk?'RANKED vs ':'ROOM MATCH vs ')+net.opp.toUpperCase()+'  ·  ESC: leave',W/2,207,7,'#fff')}
 function drawMenu(){x.fillStyle='rgba(10,4,24,.45)';x.fillRect(0,0,W,H);
-T('ANIME CLASH',W/2+2,30,34,'#ff3b6b');T('ANIME CLASH',W/2,28,34,'#ffe36b');const ff=net.pick?(net.np||2)>=3:FFA&&mode!='train',cm=!net.pick&&mode!='train'&&(GMODE=='candle'||GMODE=='triforce');T(ML[mode]+(ff?' · '+(net.pick?net.np:3)+'-WAY':'')+(cm?(GMODE=='triforce'?' · TRIFORCE CLASH':' · CANDLE CATCH'):'')+' - CHOOSE YOUR FIGHTERS',W/2,52,ff||cm?8:9,ff||cm?'#ffe36b':'#fff');if(mode=='cpu'&&!net.pick){const DL=CPUL[cpuD()];T('CPU LEVEL: '+DL.n+'  (press B)',W-5,61,5.5,DL.c,'right')}
+T('ANIME CLASH',W/2+2,30,34,'#ff3b6b');T('ANIME CLASH',W/2,28,34,'#ffe36b');const ff=net.pick?(net.np||2)>=3:FFA&&mode!='train',cm=!net.pick&&mode!='train'&&(GMODE=='candle'||GMODE=='triforce'||GMODE=='shomer');T(ML[mode]+(ff?' · '+(net.pick?net.np:3)+'-WAY':'')+(cm?(GMODE=='triforce'?' · TRIFORCE CLASH':GMODE=='shomer'?' · SHOMER SAF':' · CANDLE CATCH'):'')+' - CHOOSE YOUR FIGHTERS',W/2,52,ff||cm?8:9,ff||cm?'#ffe36b':'#fff');if(mode=='cpu'&&!net.pick){const DL=CPUL[cpuD()];T('CPU LEVEL: '+DL.n+'  (press B)',W-5,61,5.5,DL.c,'right')}
 {const on=net.pick?net.gm=='candle':mode!='train'&&GMODE=='candle';if(on){x.fillStyle='rgba(60,40,0,.85)';x.fillRect(W/2-98,55,196,9);x.fillStyle='#f0c040';x.fillRect(W/2-98,63,196,1);menorah(W/2-88,62,.6);menorah(W/2+88,62,.6);T('CANDLE CATCH: ON  ·  FIRST TO 8 CANDLES  ·  C = OFF',W/2,59.5,5.6,'#ffe36b')}
  else if(mode!='train'&&(!net.pick||net.slot==0))T('press C for CANDLE CATCH (Hanukkah mode)',W/2,60,5,'#9fd0ff')}
 const vis=CH.map((_,i)=>i).filter(i=>own(i)&&!jjBan(i)||(net.pick&&sel.some((v,k)=>k!=net.slot&&k<(net.np||2)&&v==i))),nn=vis.length,two=nn>12,pr=two?Math.ceil(nn/2):nn,sw=W/pr,hw=Math.floor(sw/2)-1,big=nn<=7;vis.forEach(i=>{const ch=CH[i],k0=vis.indexOf(i),rw=two&&k0>=pr?1:0,cx=sw/2+(k0-rw*pr)*sw+(rw&&nn%2?sw/2:0),y0=rw?105:64,cb=two?y0+39:big?178:142,dy=y0-64;x.fillStyle='rgba(15,8,35,.85)';x.fillRect(cx-hw,y0,hw*2,cb+2-y0);x.fillStyle=ch.col;x.fillRect(cx-hw,y0,hw*2,2);x.fillRect(cx-hw,cb,hw*2,2);if(two){const a=net.pick?sel[net.slot]==i:sel[0]==i,b=!net.pick&&sel[1]==i;if(a||b){x.fillStyle=a?'#6fd0ff':'#ff9a6f';x.fillRect(cx-hw,y0,1,cb+2-y0);x.fillRect(cx+hw-1,y0,1,cb+2-y0)}}
@@ -3306,7 +3327,7 @@ T(mode=='pvp'?'P2: ← → move · ↑ jump · N fast · M strong · , ultimate 
 function draw(){x.setTransform(S,0,0,S,0,0);x.imageSmoothingEnabled=false;x.save();if(sh>0&&scene=='fight')x.translate((rnd(-sh,sh))|0,(rnd(-sh,sh))|0);
 jjCamOn();x.drawImage(BGs[scene=='maps'?msel:stage],-4,-4,W+8,H+8);
 if(scene=='login'||scene=='online'||scene=='room'||scene=='ruleset'){x.fillStyle='rgba(10,4,24,.5)';x.fillRect(0,0,W,H);T('ANIME CLASH',W/2+2,30,34,'#ff3b6b');T('ANIME CLASH',W/2,28,34,'#ffe36b');T(scene=='room'?'PRIVATE ROOM':scene=='online'?'ONLINE PLAY':scene=='ruleset'?'':'LOG IN TO SAVE YOUR RECORD',W/2,50,9,'#fff')}
-else if(scene=='main')drawMain();else if(scene=='lore')drawLore();else if(scene=='news')drawNews();else if(scene=='update')drawUpdate();else if(scene=='profile')drawProfile();else if(scene=='albums')drawAlbums();else if(scene=='shop'){drawShop();rlAnimDraw()}else if(scene=='wait')drawWait();else if(scene=='menu'){drawMenu();if(net.pick)drawPick()}else if(scene=='maps'){drawMaps();{const g=net.pick?net.gm:GMODE;T('MODE: '+(g=='candle'?'CANDLE CATCH (first to 8 candles)':g=='triforce'?'TRIFORCE CLASH (hold the zone 10 s)':'NORMAL FIGHT')+(net.pick?'  ·  C: change':''),W/2,H-24,7,g?'#ffd23f':'#cdb8ff')}if(net.pick)T('YOU ARE THE HOST - PICK THE STAGE',W/2,3,7,'#ffe36b')}
+else if(scene=='main')drawMain();else if(scene=='lore')drawLore();else if(scene=='news')drawNews();else if(scene=='update')drawUpdate();else if(scene=='profile')drawProfile();else if(scene=='albums')drawAlbums();else if(scene=='shop'){drawShop();rlAnimDraw()}else if(scene=='wait')drawWait();else if(scene=='menu'){drawMenu();if(net.pick)drawPick()}else if(scene=='maps'){drawMaps();{const g=net.pick?net.gm:GMODE;T('MODE: '+(g=='candle'?'CANDLE CATCH (first to 8 candles)':g=='triforce'?'TRIFORCE CLASH (hold the zone 10 s)':g=='shomer'?'SHOMER SAF WATCH (hold the post 10 s - respawn)':'NORMAL FIGHT')+(net.pick?'  ·  C: change':''),W/2,H-24,7,g?'#ffd23f':'#cdb8ff')}if(net.pick)T('YOU ARE THE HOST - PICK THE STAGE',W/2,3,7,'#ffe36b')}
 else{jjBG();drawAmb();PL.slice(1).forEach(drawPlat);for(const g of F)if(g.ch==11&&g.st=='ult'&&g.lk)drawShrine(g);{let vk=0,vc=null;for(const g of F)if(g.ch==8&&g.st=='ult'&&g.lk){vk=Math.min(1,Math.max(0,(g.t-4)/176));vc=[g.x,g.y-20]}if(G.vt>0){vk=Math.min(1,G.vt/20);vc=[G.vcx,G.vcy]}if(vc)drawVoid(vc[0],vc[1],vk,fr)}if(G.gm=='candle'&&G.cds)for(const c of G.cds)drawCandle(c.x,c.y,c.a);triDraw();jjWorld();
 jjPre();for(let f of F){if(f.out)continue;let vo=(net.on&&net.vo&&net.vo[f.i])||[0,0];if(net.on&&G.online&&!G.ffa&&f.i!=net.slot){const q=nvobj(),pq=nvpos();f=q;vo=[pq[0]-q.x,pq[1]-q.y]}
 if(f.inv>0&&f.st!='ult'&&f.st!='hang'&&!(fr>>2&1)&&f.inv<100)continue;
@@ -3347,6 +3368,10 @@ for(const q of[un,pw])q.addEventListener('keydown',ev=>{if(ev.key=='Enter')docum
    entry's v yet will get the screen once; everyone can reopen it with U on the main menu. Item tags: NEW, FIX, CHANGE.
    ===================================================================================================================== */
 const UPDATES=[
+ {v:'1.7',date:'24 DEC 2026',title:'SHOMER SAF EVENT',c:'#ffd86b',items:[
+  ['NEW','SHOMER SAF event in the EVENTS tab, with a new mode: SHOMER SAF WATCH (PLAY > EVENT MODES, or press C on the fighter screen).'],
+  ['NEW','It plays like TRIFORCE CLASH - hold the Watch Post alone for 10 s, with LANTERN, EYES and WATCHER blessings - but if you are knocked out, you RESPAWN instead of losing the round.'],
+  ['CHANGE','New game version: online play only matches you with players on this same version. Online rooms need the new server.js to offer the mode.']]},
  {v:'1.6',date:'24 DEC 2026',title:'GLAM MICHAEL',c:'#ff7ac8',items:[
   ['CHANGE','All four Michaels now wear makeup - eyeshadow, an eyeliner wing, lipstick and blush - and their lore says Michael is gay and proud of it.']]},
  {v:'1.5',date:'23 DEC 2026',title:'NEW FIGHTERS, DUMMY MODES, SPECTATE',c:'#ff7aa8',items:[
@@ -3489,7 +3514,7 @@ net.ws.onerror=()=>stat('Could not connect - is the server running?');
 net.ws.onclose=()=>{const was=net.st;net.ws=null;net.st='offline';setOl([]);document.getElementById('bnc').textContent='CONNECT';if(was=='online')stat('Disconnected');if(net.on&&scene=='fight')endNet('CONNECTION LOST',false)}}
 function endNet(m,win){rtcClose();net.on=false;net.pick=false;net.mid=null;net.msg=m;net.over=true;if(win)recStat(true);show('wait')}
 function recStat(w){const a=user&&accts[user];if(a){w?a.vw++:a.vl++;LS.set('ac_accts',accts)}}
-function beginMatch(m){hidePP();net.gm='';net.rk=m.ranked!==false&&(m.np||2)==2;net.rs=m.rs||null;if(net.rs)net.gm=net.rs.gm=='candle'||net.rs.gm=='triforce'?net.rs.gm:'';net.np=m.np||2;net.gone={};net.ocs={};net.slot=m.slot;net.opp=m.opp;net.mid=m.id;net.R=null;net.ortt=net.rtt;net.ojit=net.jit;net.os=0;net.stl=0;net.sf=0;net.fl=0;net.fc=0;net.names=m.names||(m.slot==0?[accts[user].n,m.opp]:[m.opp,accts[user].n]);net.buf=[[],[]];net.oc=null;net.locked=0;net.pick=true;net.q=false;net.over=false;mode='pvp';sel=[0,1,2,3];show('menu');if(net.np==2)rtcStart();else rtc3Start()}
+function beginMatch(m){hidePP();net.gm='';net.rk=m.ranked!==false&&(m.np||2)==2;net.rs=m.rs||null;if(net.rs)net.gm=net.rs.gm=='candle'||net.rs.gm=='triforce'||net.rs.gm=='shomer'?net.rs.gm:'';net.np=m.np||2;net.gone={};net.ocs={};net.slot=m.slot;net.opp=m.opp;net.mid=m.id;net.R=null;net.ortt=net.rtt;net.ojit=net.jit;net.os=0;net.stl=0;net.sf=0;net.fl=0;net.fc=0;net.names=m.names||(m.slot==0?[accts[user].n,m.opp]:[m.opp,accts[user].n]);net.buf=[[],[]];net.oc=null;net.locked=0;net.pick=true;net.q=false;net.over=false;mode='pvp';sel=[0,1,2,3];show('menu');if(net.np==2)rtcStart();else rtc3Start()}
 function nmsg(m){switch(m.t){
 case 'welcome':net.st='online';if(m.acc&&user&&accts[user]){const a0=accts[user],mg2=accMerge(a0,m.acc);mg2.n=a0.n;mg2.pw=a0.pw;accts[user]=mg2;LS.set('ac_accts',accts)}cloudSave(1);stat('Connected as '+accts[user].n);setOl(m.online);nsend({t:'lb'});if(accts[user].adk)nsend({t:'admin',key:accts[user].adk});break;
 case 'adm':say('[server] '+m.m);break;case 'specq':net.specOn=!!m.on;break;case 'specok':say('[server] Spectating '+m.who+' - waiting for the next snapshot...');break;case 'specf':if(m.i&&!SPEC&&!net.on)specBegin(m.i);specApply(m);break;case 'specend':specLeave(false);toast={m:'THE MATCH ENDED',t:200};break;case 'notice':toast={m:String(m.m||'').toUpperCase().slice(0,120),t:420};say('[server] '+m.m);break;
@@ -3502,7 +3527,7 @@ case 'declined':stat(m.by+' declined your challenge');if(scene=='wait')show('onl
 case 'match':beginMatch(m);break;
 case 'pick':{if(m.rl!==undefined)ruleIn(m.rl);const k=m.s!=null?m.s:1-net.slot;sel[k]=m.c;skn[k]=typeof m.k=='string'&&skinOk(m.k,m.c)?m.k:'';if(net.np>=3){net.ocs[k]=1;net.oc=Object.keys(net.ocs).length>=net.np-1?1:null}else net.oc=m.c;if(net.pick&&net.locked&&net.slot==0&&net.oc!=null&&scene=='menu')jjToMaps();break}
 case 'q3n':if(scene=='wait'&&net.q&&!net.mid)net.msg='SEARCHING FOR A 3-PLAYER MATCH ('+m.n+'/3)';break;
-case 'start':net.gm=m.gm=='candle'||m.gm=='triforce'?m.gm:'';sel=m.c.concat(sel.slice(m.c.length));if(Array.isArray(m.sk))m.sk.forEach((v,i)=>{skn[i]=typeof v=='string'&&skinOk(v,sel[i])?v:''});stage=m.stage;if(m.rl!==undefined)ruleIn(m.rl);rlNote(stage);startOnline();break;
+case 'start':net.gm=m.gm=='candle'||m.gm=='triforce'||m.gm=='shomer'?m.gm:'';sel=m.c.concat(sel.slice(m.c.length));if(Array.isArray(m.sk))m.sk.forEach((v,i)=>{skn[i]=typeof v=='string'&&skinOk(v,sel[i])?v:''});stage=m.stage;if(m.rl!==undefined)ruleIn(m.rl);rlNote(stage);startOnline();break;
 case 'in':{if(net.np>=3){in3(m);break}setR(m.f,m.m);if(m.h)for(let k=1;k<=m.h.length;k++)if(m.f-k>=0&&m.h[k-1]!=null)setR(m.f-k,m.h[k-1]);if(net.on&&net.am&&scene=='fight'&&m.f>net.oh){if(m.c!=null&&m.c!==net.rc){const dd=m.c-net.rc;net.rc=m.c;for(let i=0;i<net.am.length;i++)net.am[i]-=dd}net.am.push(net.nf-m.f-1);if(net.am.length>30)net.am.shift();if(m.a!=null)net.ra=m.a}
 if(m.f>net.oh)net.oh=m.f;if(m.r!=null){net.ortt=m.r;net.ojit=m.j||0}break}
 case 'rule':ruleIn(m.r);if(!m.ack)ruleSend();break;
