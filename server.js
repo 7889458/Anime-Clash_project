@@ -308,7 +308,7 @@ function cleanSet(s) {
   s = s && typeof s === 'object' ? s : {};
   const ban = Array.isArray(s.ban) ? [...new Set(s.ban.map(v => v | 0).filter(v => v >= 0 && v < 64))].slice(0, 40) : [];
   return {
-    gm: s.gm === 'candle' || s.gm === 'triforce' ? s.gm : '',
+    gm: s.gm === 'candle' || s.gm === 'triforce' || s.gm === 'shomer' ? s.gm : '',
     rw: clampSet(s.rw | 0, [1, 2, 3], 2),
     tm: clampSet(s.tm | 0, [0, 60, 90, 120, 180], 0),
     st: Math.max(-2, Math.min(15, Number.isInteger(s.st) ? s.st : -1)),
